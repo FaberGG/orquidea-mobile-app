@@ -4,6 +4,7 @@ import { useNetworkStatus } from '@/hooks/use-network-status';
 
 import {
   MAP_SOURCE_MESSAGES,
+  MAP_SOURCE_NOTICE_DELAY_MS,
   MAP_SOURCE_SETTLE_MS,
   MAP_STYLE_URL,
   ONLINE_MAP_TIMEOUT_MS,
@@ -59,6 +60,8 @@ describe('useMapSource (SCRUM-84)', () => {
     expect(result.current.mode).toBe('offline');
     expect(offlineUrl(result.current.mapStyle)).toBe('pmtiles://file://doc/popayan.pmtiles');
     await rerender({});
+    expect(mockShow).not.toHaveBeenCalled();
+    await advance(MAP_SOURCE_NOTICE_DELAY_MS);
     expect(mockShow).toHaveBeenCalledTimes(1);
     expect(mockShow).toHaveBeenCalledWith(MAP_SOURCE_MESSAGES.offline, 'info');
   });
@@ -74,6 +77,7 @@ describe('useMapSource (SCRUM-84)', () => {
 
     await advance(1);
     expect(result.current.mode).toBe('offline');
+    await advance(MAP_SOURCE_NOTICE_DELAY_MS);
     expect(mockShow).toHaveBeenCalledWith(MAP_SOURCE_MESSAGES.offline, 'info');
   });
 
@@ -86,7 +90,7 @@ describe('useMapSource (SCRUM-84)', () => {
     await advance(MAP_SOURCE_SETTLE_MS / 2);
     network = 'online';
     await rerender({});
-    await advance(MAP_SOURCE_SETTLE_MS * 2);
+    await advance(MAP_SOURCE_SETTLE_MS * 2 + MAP_SOURCE_NOTICE_DELAY_MS);
 
     expect(result.current.mode).toBe('online');
     expect(mockShow).not.toHaveBeenCalled();
@@ -97,6 +101,7 @@ describe('useMapSource (SCRUM-84)', () => {
 
     await act(async () => result.current.onLoadFailed());
     expect(result.current.mode).toBe('offline');
+    await advance(MAP_SOURCE_NOTICE_DELAY_MS);
     expect(mockShow).toHaveBeenCalledWith(MAP_SOURCE_MESSAGES.offline, 'info');
   });
 
@@ -110,6 +115,7 @@ describe('useMapSource (SCRUM-84)', () => {
   it('al volver la conexión reintenta OpenFreeMap y avisa cuando carga', async () => {
     network = 'offline';
     const { result, rerender } = await renderHook(() => useMapSource());
+    await advance(MAP_SOURCE_NOTICE_DELAY_MS);
     mockShow.mockClear();
 
     network = 'online';
@@ -120,6 +126,7 @@ describe('useMapSource (SCRUM-84)', () => {
     expect(mockShow).not.toHaveBeenCalled();
 
     await act(async () => result.current.onStyleLoaded());
+    await advance(MAP_SOURCE_NOTICE_DELAY_MS);
     expect(mockShow).toHaveBeenCalledTimes(1);
     expect(mockShow).toHaveBeenCalledWith(MAP_SOURCE_MESSAGES.online, 'info');
   });

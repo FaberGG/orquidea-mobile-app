@@ -69,6 +69,13 @@ export const ONLINE_MAP_TIMEOUT_MS = 8_000;
 export const MAP_SOURCE_SETTLE_MS = 2_000;
 
 /**
+ * SCRUM-84: espera antes de mostrar "Usar mapa offline" / "Usando mapa con conexión". El toast muestra un
+ * aviso a la vez (uno nuevo reemplaza al anterior) y `ConnectivityNotice` avisa del mismo cambio de red al
+ * mismo tiempo; así primero se lee el aviso general y después el del mapa, sin taparse.
+ */
+export const MAP_SOURCE_NOTICE_DELAY_MS = 2_500;
+
+/**
  * SCRUM-83 / SCRUM-84: ilustración del humedal (`assets/maps/humedal-ilustracion.png`, 480 × 480 px,
  * fondo transparente) y sus esquinas en `[longitud, latitud]`, en el orden que pide MapLibre: superior
  * izquierda, superior derecha, inferior derecha e inferior izquierda. Valores de `referencia.json` de la

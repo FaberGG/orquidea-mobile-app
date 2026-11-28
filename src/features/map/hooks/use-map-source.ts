@@ -6,6 +6,7 @@ import { useNetworkStatus } from '@/hooks/use-network-status';
 
 import {
   MAP_SOURCE_MESSAGES,
+  MAP_SOURCE_NOTICE_DELAY_MS,
   MAP_SOURCE_SETTLE_MS,
   MAP_STYLE_URL,
   ONLINE_MAP_TIMEOUT_MS,
@@ -34,8 +35,8 @@ export type MapSource = {
  * - Los cambios de red esperan `MAP_SOURCE_SETTLE_MS` estables, para que una red que parpadea no haga
  *   saltar el mapa. Al recuperar la red se vuelve a intentar OpenFreeMap.
  * - Avisa una vez por cambio: "Usar mapa offline" al pasar al mapa offline y "Usando mapa con conexión"
- *   cuando OpenFreeMap vuelve a cargar. El toast es uno a la vez, así que no se apila con
- *   `ConnectivityNotice`.
+ *   cuando OpenFreeMap vuelve a cargar. Sale `MAP_SOURCE_NOTICE_DELAY_MS` después del cambio: el toast es
+ *   uno a la vez y `ConnectivityNotice` avisa en el mismo momento, así que se muestran uno tras otro.
  *
  * Solo cambia el estilo del mapa: la cámara se conserva porque ningún estilo trae `center` ni `zoom` propios.
  */
@@ -48,6 +49,23 @@ export function useMapSource(): MapSource {
   const [onlineFailed, setOnlineFailed] = useState(false);
   const [onlineLoaded, setOnlineLoaded] = useState(false);
   const announced = useRef<MapSourceMode | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Muestra el aviso del mapa después del aviso general de conexión, para que no se tapen. */
+  const announce = useCallback(
+    (message: string) => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+      noticeTimer.current = setTimeout(() => show(message, 'info'), MAP_SOURCE_NOTICE_DELAY_MS);
+    },
+    [show],
+  );
+
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    },
+    [],
+  );
 
   // Cambio de red asentado. Al volver la conexión se reintenta OpenFreeMap desde cero.
   useEffect(() => {
@@ -74,8 +92,8 @@ export function useMapSource(): MapSource {
   useEffect(() => {
     if (mode !== 'offline' || announced.current === 'offline') return;
     announced.current = 'offline';
-    show(MAP_SOURCE_MESSAGES.offline, 'info');
-  }, [mode, show]);
+    announce(MAP_SOURCE_MESSAGES.offline);
+  }, [mode, announce]);
 
   const offlineTilesUrl = offlineTiles.status === 'ready' ? offlineTiles.url : null;
   const offlineStyle = useMemo(
@@ -87,9 +105,9 @@ export function useMapSource(): MapSource {
     if (mode !== 'online') return;
     setOnlineLoaded(true);
     // Al abrir con conexión no se avisa; solo al volver de offline.
-    if (announced.current === 'offline') show(MAP_SOURCE_MESSAGES.online, 'info');
+    if (announced.current === 'offline') announce(MAP_SOURCE_MESSAGES.online);
     announced.current = 'online';
-  }, [mode, show]);
+  }, [mode, announce]);
 
   const onLoadFailed = useCallback(() => {
     if (mode === 'online') setOnlineFailed(true);
