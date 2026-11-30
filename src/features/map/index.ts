@@ -5,6 +5,8 @@ export { StationDetailScreen } from './components/station-detail-screen';
 export { StationEditScreen } from './components/station-edit-screen';
 export { StationsListScreen } from './components/stations-list-screen';
 export { MapLocationPicker, type MapLocationPickerProps } from './components/map-location-picker';
+// SCRUM-85: deja listo el mapa base offline al abrir la app (se monta en `src/providers`).
+export { OfflineMapPreload } from './components/offline-map-preload';
 export { LOCATION_PICKER_LABELS, MAP_LABELS, STATION_LABELS } from './constants';
 export { getDistanceInMeters, getNearestStation, toTrailMap } from './api';
 // HU-21: fuente offline de estaciones que registra y sincroniza `features/offline`.

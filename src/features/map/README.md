@@ -78,7 +78,9 @@ OpenFreeMap con conexión y ese archivo sin ella.
   `documents/bundled-maps/popayan-z14-<hash>.pmtiles` (de nuevo solo si cambia el archivo en una versión de la
   app; las copias viejas se borran). Esa carpeta queda fuera de `offline-files/`, así que borrar el contenido
   offline no la toca. En un build release el asset viaja dentro de la app: funciona desde la instalación y en
-  modo avión, sin descargar nada.
+  modo avión, sin descargar nada. En un build de desarrollo el archivo lo sirve Metro: por eso
+  `<OfflineMapPreload />` (montado en `src/providers`) hace la copia al abrir la app, cuando sí hay conexión
+  con Metro, y no la primera vez que se abre el mapa (que puede ser ya sin conexión).
 - `useOfflineTiles()` entrega `pmtiles://file:///…` para la fuente vectorial `openmaptiles`.
 - El **selector de ubicación** ya no exige conexión: sin red usa ese archivo con el estilo provisional
   (`createOfflineMapStyle`), muestra el aviso de que el mapa cubre Popayán y ofrece **USAR MI UBICACIÓN (GPS)**.

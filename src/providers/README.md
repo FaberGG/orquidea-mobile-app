@@ -16,7 +16,8 @@ Orden (de afuera hacia adentro):
 1. `SafeAreaProvider`: lo monta Expo Router; `GestureHandlerRootView` se agregará cuando se use
 2. `PersistQueryClientProvider` (`@/lib/query` + `queryPersistOptions` de `@/lib/offline`, ADR-0017): caché de
    servidor con las queries offline guardadas en el dispositivo. Dentro se montan `<OfflineSync />` y
-   `<ConnectivityNotice />` (`@/features/offline`, dentro de `ToastProvider`). Antes, a nivel de módulo, se
+   `<ConnectivityNotice />` (`@/features/offline`, dentro de `ToastProvider`), y `<OfflineMapPreload />`
+   (`@/features/map`, SCRUM-85), que deja copiado el mapa base offline al abrir la app. Antes, a nivel de módulo, se
    llaman `connectOnlineManager()`, `connectFocusManager()`, `configureOfflineQueries(queryClient)` y
    `watchBackendReachability(queryClient)`
 3. `SessionProvider` (`@/features/auth`)
