@@ -3,6 +3,7 @@ export {
   stationsOfflineSource,
   useStationsOfflineCount,
 } from './stations-offline';
+export { prefetchTrailMapForOffline, trailMapOfflineSource } from './trail-map-offline';
 export {
   getStationDeleteErrorMessage,
   getStationSaveErrorMessage,

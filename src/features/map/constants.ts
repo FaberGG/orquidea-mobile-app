@@ -7,6 +7,9 @@ export const MAP_LABELS = {
   loadError: 'No pudimos cargar el mapa. Revisa tu conexión e inténtalo de nuevo.',
   emptyTitle: 'El mapa aún no está disponible',
   emptyDescription: 'Todavía no se han publicado el recorrido y sus estaciones.',
+  /** HU-21 CA2: el recorrido no se descargó antes de quedarse sin conexión (mismo texto que fichas y estaciones). */
+  offlineUnavailable:
+    'Esta información no está disponible sin conexión. Conéctate a internet para descargarla.',
   stations: 'Estaciones',
   stationDetails: 'Detalles de la estación',
   noStationDescription: 'No hay una descripción disponible para esta estación.',

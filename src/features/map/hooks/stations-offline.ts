@@ -10,7 +10,7 @@ import { stationKeys } from '../constants';
  * (`stationKeys.detail(id)`). Devuelve las URLs de las fotos y miniaturas de las estaciones y de las miniaturas
  * de las fichas asociadas.
  *
- * El recorrido del mapa (`/api/mapa`) se agrega como otra fuente en SCRUM-68.
+ * El recorrido del mapa (`/api/mapa`) es otra fuente: `trailMapOfflineSource` (SCRUM-84).
  */
 export async function prefetchStationsForOffline(queryClient: QueryClient): Promise<string[]> {
   const stations = await queryClient.fetchQuery({

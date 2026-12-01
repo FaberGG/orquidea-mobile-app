@@ -16,7 +16,7 @@ import {
 import { syncOfflineSources } from '../sync-offline-sources';
 
 jest.mock('@/features/species', () => ({ speciesOfflineSource: {} }));
-jest.mock('@/features/map', () => ({ stationsOfflineSource: {} }));
+jest.mock('@/features/map', () => ({ stationsOfflineSource: {}, trailMapOfflineSource: {} }));
 jest.mock('@/lib/offline', () => ({
   ...jest.requireActual('@/lib/offline'),
   downloadOfflineFiles: jest.fn(async () => ({ downloaded: 0, skipped: 0, failed: 0 })),

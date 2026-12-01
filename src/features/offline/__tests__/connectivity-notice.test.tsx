@@ -14,7 +14,7 @@ import { OFFLINE_MESSAGES, OFFLINE_RECONNECT_SETTLE_MS } from '../constants';
 const mockShow = jest.fn();
 jest.mock('@/components/feedback/toast', () => ({ useToast: () => ({ show: mockShow }) }));
 jest.mock('@/features/species', () => ({ speciesOfflineSource: {} }));
-jest.mock('@/features/map', () => ({ stationsOfflineSource: {} }));
+jest.mock('@/features/map', () => ({ stationsOfflineSource: {}, trailMapOfflineSource: {} }));
 
 async function settle() {
   await act(async () => {

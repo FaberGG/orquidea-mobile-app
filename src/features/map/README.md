@@ -27,6 +27,7 @@ la consulta directa y la gestión de estaciones.
 | `api/map.api.ts` | Consulta pública de `GET /api/mapa` |
 | `api/map.mappers.ts` | Valida y transforma el DTO, convierte GeoJSON `[longitud, latitud]` y calcula estación más cercana |
 | `hooks/use-trail-map.ts` | Query del recorrido con caché y cancelación de petición |
+| `hooks/trail-map-offline.ts` | SCRUM-84: `trailMapOfflineSource`, guarda el recorrido en el dispositivo para la pestaña Mapas sin conexión |
 | `schemas/map.schema.ts` | Valida la respuesta completa de backend |
 | `types/` | Modelo de recorrido, estaciones y fichas asociadas |
 | `components/map-screen.tsx` | Estados de carga/error/vacío, ubicación actual y coordinación de la pantalla |
@@ -109,8 +110,10 @@ ilustración: sus esquinas (centro ≈ 2.4572, −76.6317) quedan ~2 km al oeste
 **Modo sin conexión (HU-21):** `stationsOfflineSource` (en `index.ts`) guarda las estaciones, su foto y miniatura
 y las miniaturas de sus fichas (las fotos completas de las fichas las guarda `speciesOfflineSource`); las pantallas de estaciones muestran la copia guardada o el mensaje del CA2.
 `useStationsOfflineCount` (en `index.ts`) da el número de estaciones guardadas a la pantalla "Contenido sin
-conexión". El mapa offline se agregará como otra fuente según
-[docs/architecture/OFFLINE.md](../../../docs/architecture/OFFLINE.md).
+conexión". `trailMapOfflineSource` (SCRUM-84, en `index.ts`) guarda el recorrido de `/api/mapa` (tramos y
+estaciones, bajo `mapKeys`) y las fotos de sus estaciones, para que la pestaña Mapas se vea sin conexión con el mapa
+base offline. Si no hay recorrido guardado y no hay conexión, la pestaña muestra el mensaje del CA2 en vez de
+cargar sin fin. Ver [docs/architecture/OFFLINE.md](../../../docs/architecture/OFFLINE.md).
 
 **Dependencias:** usa `useSpeciesList` del barrel de `@/features/species` para el selector de fichas, y
 `getCurrentLocation` de `@/lib/location` para "Usar mi ubicación actual".
