@@ -23,6 +23,7 @@ jest.mock('@/features/species', () => ({
 }));
 jest.mock('@/features/map', () => ({
   stationsOfflineSource: {},
+  trailMapOfflineSource: {},
   useStationsOfflineCount: jest.fn(),
 }));
 jest.mock('@/lib/offline', () => ({

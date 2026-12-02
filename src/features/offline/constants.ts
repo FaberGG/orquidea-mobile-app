@@ -1,14 +1,15 @@
-import { stationsOfflineSource } from '@/features/map';
+import { stationsOfflineSource, trailMapOfflineSource } from '@/features/map';
 import { speciesOfflineSource } from '@/features/species';
 import { type OfflineSource } from '@/lib/offline';
 
 /**
- * Fuentes que se guardan en el dispositivo para uso sin conexión (HU-21). Para agregar una (p. ej. el mapa en
- * SCRUM-68): exportar un `OfflineSource` desde el `index.ts` de su feature y añadirlo aquí.
+ * Fuentes que se guardan en el dispositivo para uso sin conexión (HU-21). Para agregar una: exportar un `OfflineSource` desde el `index.ts` de su feature y añadirlo aquí.
  */
 export const OFFLINE_SOURCES: readonly OfflineSource[] = [
   speciesOfflineSource,
   stationsOfflineSource,
+  // SCRUM-84: recorrido de la pestaña Mapas (`/api/mapa`), para verla sin conexión con el mapa base offline.
+  trailMapOfflineSource,
 ];
 
 /** Espera con la red estable antes de sincronizar o avisar, para que un parpadeo no dispare dos veces. */

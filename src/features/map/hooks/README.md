@@ -5,6 +5,7 @@
 | Hook | Uso |
 |---|---|
 | `prefetchStationsForOffline` / `stationsOfflineSource` | HU-21: descarga estaciones, siembra detalles y devuelve las URLs de fotos (foto y miniatura de cada estación y miniaturas de sus fichas). Lo registra `features/offline` |
+| `prefetchTrailMapForOffline` / `trailMapOfflineSource` | SCRUM-84: descarga el recorrido de `/api/mapa` bajo `mapKeys.detail()` (la clave de `useTrailMap`) y devuelve las fotos de sus estaciones. Lo registra `features/offline` |
 | `useStations()` | Listado |
 | `useStation(id)` | Detalle |
 | `useCreateStation()` | Crear; invalida `stationKeys.all` |

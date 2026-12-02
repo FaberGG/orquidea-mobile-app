@@ -9,7 +9,7 @@ import { OFFLINE_RECONNECT_SETTLE_MS, OFFLINE_RESYNC_INTERVAL_MS } from '../cons
 import { syncOfflineSources } from '../sync-offline-sources';
 
 jest.mock('@/features/species', () => ({ speciesOfflineSource: {} }));
-jest.mock('@/features/map', () => ({ stationsOfflineSource: {} }));
+jest.mock('@/features/map', () => ({ stationsOfflineSource: {}, trailMapOfflineSource: {} }));
 jest.mock('../sync-offline-sources', () => ({ syncOfflineSources: jest.fn() }));
 
 let mockStatus: 'online' | 'offline' | 'unknown' = 'online';

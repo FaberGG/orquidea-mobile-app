@@ -30,7 +30,7 @@ export function MapScreen() {
   const cameraRef = useRef<CameraRef>(null);
   const locationSubscription = useRef<Location.LocationSubscription | null>(null);
   const followsNearestStation = useRef(false);
-  const { data, isPending, isError, refetch } = useTrailMap();
+  const { data, isPending, isError, fetchStatus, refetch } = useTrailMap();
   const mapSource = useMapSource();
   const canManageMap = usePermission('stations:manage');
   const [location, setLocation] = useState<Coordinates | null>(null);
@@ -47,6 +47,17 @@ export function MapScreen() {
       [],
     ),
   );
+
+  // HU-21 CA2: sin conexión y sin recorrido guardado, la consulta queda en pausa; se avisa en vez de cargar sin fin.
+  if (isPending && fetchStatus === 'paused') {
+    return (
+      <Screen>
+        <EmptyState icon="map" title={MAP_LABELS.offlineUnavailable}>
+          <Button label={MAP_LABELS.retry} onPress={() => void refetch()} />
+        </EmptyState>
+      </Screen>
+    );
+  }
 
   if (isPending) {
     return (

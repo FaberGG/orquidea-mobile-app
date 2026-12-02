@@ -50,9 +50,10 @@ if (isPending) return <Cargando />;
 El texto del CA2 se copia en el `constants.ts` de cada feature (`offlineUnavailable`), como el resto de
 mensajes de criterios de aceptación.
 
-## 3. Agregar datos offline a una feature (p. ej. el mapa, SCRUM-68)
+## 3. Agregar datos offline a una feature (p. ej. el mapa, hecho en SCRUM-84)
 
-1. En `features/<feature>/hooks/<algo>-offline.ts`, escribir la función de descarga y la fuente:
+1. En `features/<feature>/hooks/<algo>-offline.ts`, escribir la función de descarga y la fuente (así quedó el
+   recorrido del mapa en `src/features/map/hooks/trail-map-offline.ts`):
 
    ```ts
    export async function prefetchTrailMapForOffline(queryClient: QueryClient): Promise<string[]> {
