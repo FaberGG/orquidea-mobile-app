@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 
 import { ToastProvider } from '@/components/feedback/toast';
 import { SessionProvider, useSession } from '@/features/auth';
+import { OfflineMapPreload } from '@/features/map';
 import {
   configureOfflineQueries,
   ConnectivityNotice,
@@ -43,6 +44,8 @@ export function AppProviders({ children }: AppProvidersProps) {
     <PersistQueryClientProvider client={queryClient} persistOptions={queryPersistOptions}>
       <ToastProvider>
         <OfflineSync />
+        {/* SCRUM-85: copia el mapa base offline (PMTiles) al abrir la app, no al abrir el mapa. */}
+        <OfflineMapPreload />
         {/* HU-21: avisos generales "Sin conexión" / "Conexión restablecida" / "Contenido actualizado". */}
         <ConnectivityNotice />
         <SessionProvider>
