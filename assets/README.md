@@ -5,6 +5,7 @@
 
 | Carpeta | Contenido |
 |---|---|
+| `brand/` | Maestro vectorial, paleta y recursos para App Store y Google Play |
 | `images/` | Ícono de la app, splash, íconos adaptativos de Android, imágenes de la UI |
 | `images/tabIcons/` | Íconos de las pestañas (`@2x`, `@3x`) |
 | `expo.icon/` | Ícono de iOS (formato Icon Composer) |
