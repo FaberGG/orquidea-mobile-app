@@ -38,7 +38,9 @@ describe('stations mappers (contrato inferido SCRUM-40)', () => {
       photoUrl: DTO.urlFoto,
       thumbnailUrl: DTO.urlFoto,
       location: { latitude: 2.4598, longitude: -76.6115 },
-      species: [{ id: 'ave-1', vernacularName: 'Garza real', photoUrl: null, thumbnailUrl: null }],
+      species: [
+        { taxonID: 'ave-1', vernacularName: 'Garza real', photoUrl: null, thumbnailUrl: null },
+      ],
     });
   });
 

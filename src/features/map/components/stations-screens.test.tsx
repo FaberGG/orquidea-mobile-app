@@ -26,7 +26,11 @@ jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/lib/location', () => ({ getCurrentLocation: jest.fn() }));
 jest.mock('@/hooks/use-network-status', () => ({ useNetworkStatus: jest.fn() }));
 jest.mock('../api/map.api', () => ({ getTrailMap: jest.fn() }));
-jest.mock('@/features/species', () => ({ useSpeciesList: jest.fn() }));
+jest.mock('@/features/species', () => ({
+  useSpeciesList: jest.fn(),
+  getSpeciesDisplayName: (species: { vernacularName: string | null; scientificName: string }) =>
+    species.vernacularName ?? species.scientificName,
+}));
 jest.mock('../api', () => ({
   listStations: jest.fn(),
   getStation: jest.fn(),
@@ -47,12 +51,12 @@ const MIRADOR: Station = {
   photoUrl: 'http://localhost:9000/estaciones/e-1.jpg',
   thumbnailUrl: 'http://localhost:9000/estaciones/miniaturas/e-1.jpg',
   location: { latitude: 2.4598, longitude: -76.6115 },
-  species: [{ id: 'ave-1', vernacularName: 'Garza real', photoUrl: null, thumbnailUrl: null }],
+  species: [{ taxonID: 'ave-1', vernacularName: 'Garza real', photoUrl: null, thumbnailUrl: null }],
 };
 
 const SPECIES = [
-  { id: 'ave-1', vernacularName: 'Garza real', scientificName: 'Ardea alba' },
-  { id: 'ave-2', vernacularName: 'Azulejo', scientificName: 'Thraupis episcopus' },
+  { taxonID: 'ave-1', vernacularName: 'Garza real', scientificName: 'Ardea alba' },
+  { taxonID: 'ave-2', vernacularName: 'Azulejo', scientificName: 'Thraupis episcopus' },
 ];
 
 let queryClient: QueryClient;
@@ -140,8 +144,8 @@ describe('StationDetailScreen ("Ver estación")', () => {
 
     await fireEvent.press(screen.getByRole('link', { name: 'Garza real' }));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/species/[id]',
-      params: { id: 'ave-1', ids: 'ave-1' },
+      pathname: '/species/[taxonID]',
+      params: { taxonID: 'ave-1', taxonIDs: 'ave-1' },
     });
   });
 

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,12 +22,18 @@ import { useTheme } from '@/hooks/use-theme';
 import { isApiError } from '@/lib/api';
 import { Can } from '@/permissions';
 
-import { CONSERVATION_STATUSES, SPECIES_LABELS, SPECIES_QR_LABELS } from '../constants';
+import {
+  CONSERVATION_STATUSES,
+  SPECIES_KINGDOM_LABELS,
+  SPECIES_LABELS,
+  SPECIES_QR_LABELS,
+} from '../constants';
 import { useSpecies } from '../hooks';
 import { type Species } from '../types';
 import { ConservationBadge } from './conservation';
 import { SpeciesPhotoCarousel } from './species-photo-carousel';
 import { SpeciesQrExport } from './species-qr-export';
+import { getPhylumLabel, getSpeciesDisplayName } from '../utils/species-names';
 
 /** El encabezado con la foto ocupa la mitad de la pantalla, con un mínimo para pantallas bajas. */
 const HERO_MIN_HEIGHT = 376;
@@ -35,7 +42,7 @@ const HERO_HEIGHT_RATIO = 0.5;
 const ON_PHOTO = '#F7F8F8';
 
 export type SpeciesDetailScreenProps = {
-  id: string;
+  taxonID: string;
   source?: string;
 };
 
@@ -43,8 +50,8 @@ export type SpeciesDetailScreenProps = {
  * Detalle de una ficha (Figma: "Detalle ficha"). Es la misma pantalla para todos los roles: la
  * acción de edición aparece solo con su permiso (`<Can>`, ROLES-Y-PERMISOS §3).
  */
-export function SpeciesDetailScreen({ id, source }: SpeciesDetailScreenProps) {
-  const { data, isPending, isError, error, fetchStatus, refetch } = useSpecies(id);
+export function SpeciesDetailScreen({ taxonID, source }: SpeciesDetailScreenProps) {
+  const { data, isPending, isError, error, fetchStatus, refetch } = useSpecies(taxonID);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -111,16 +118,15 @@ function SpeciesDetailContent({ species, insetTop }: { species: Species; insetTo
   const { label } = CONSERVATION_STATUSES[species.conservationStatus];
   const { height: windowHeight } = useWindowDimensions();
   const heroHeight = Math.max(HERO_MIN_HEIGHT, Math.round(windowHeight * HERO_HEIGHT_RATIO));
+  const name = getSpeciesDisplayName(species);
+  // Sin nombre común, el título es el nombre científico (en cursiva) y no se repite debajo.
+  const hasVernacularName = species.vernacularName !== null;
 
   return (
     <ThemedView style={styles.flex}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.hero, { height: heroHeight }]}>
-          <SpeciesPhotoCarousel
-            photos={species.photos}
-            name={species.vernacularName}
-            height={heroHeight}
-          />
+          <SpeciesPhotoCarousel photos={species.photos} name={name} height={heroHeight} />
           {/* Degradados sutiles solo donde hay controles (arriba) y texto (abajo). */}
           <EdgeGradient
             edge="top"
@@ -138,10 +144,14 @@ function SpeciesDetailContent({ species, insetTop }: { species: Species; insetTo
           </Pressable>
 
           <View style={styles.heroLabel} pointerEvents="none">
-            <ThemedText style={styles.heroName} accessibilityRole="header">
-              {species.vernacularName}
+            <ThemedText
+              style={[styles.heroName, !hasVernacularName && styles.italic]}
+              accessibilityRole="header">
+              {name}
             </ThemedText>
-            <ThemedText style={styles.heroScientific}>{species.scientificName}</ThemedText>
+            {hasVernacularName && (
+              <ThemedText style={styles.heroScientific}>{species.scientificName}</ThemedText>
+            )}
           </View>
         </View>
 
@@ -158,17 +168,7 @@ function SpeciesDetailContent({ species, insetTop }: { species: Species; insetTo
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
           <Section icon="taxonomy" title={SPECIES_LABELS.sectionTaxonomy}>
-            <View style={[styles.grid, { borderColor: theme.border }]}>
-              <GridRow label={SPECIES_LABELS.rowOrder} value={species.order} />
-              <GridRow label={SPECIES_LABELS.rowFamily} value={species.family} />
-              <GridRow label={SPECIES_LABELS.rowGenus} value={species.genus} italic />
-              <GridRow
-                label={SPECIES_LABELS.rowSpecies}
-                value={species.scientificName}
-                italic
-                last
-              />
-            </View>
+            <TaxonomyGrid species={species} />
           </Section>
 
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -188,13 +188,16 @@ function SpeciesDetailContent({ species, insetTop }: { species: Species; insetTo
             </ThemedText>
           </Section>
 
-          <SpeciesQrExport id={species.id} name={species.vernacularName} />
+          <SpeciesQrExport taxonID={species.taxonID} name={name} />
 
           <Can permission="species:update">
             <Button
               label={SPECIES_LABELS.editButton}
               onPress={() =>
-                router.push({ pathname: '/species/[id]/edit', params: { id: species.id } })
+                router.push({
+                  pathname: '/species/[taxonID]/edit',
+                  params: { taxonID: species.taxonID },
+                })
               }
             />
           </Can>
@@ -202,6 +205,62 @@ function SpeciesDetailContent({ species, insetTop }: { species: Species; insetTo
       </ScrollView>
     </ThemedView>
   );
+}
+
+/**
+ * Jerarquía completa del modelo Taxon, de reino a epíteto infraespecífico, y el nombre científico. Los rangos
+ * sin registrar muestran "Sin información"; el epíteto infraespecífico solo aparece si la especie lo tiene
+ * (subespecie o variedad), y el identificador global solo si se registró. Género, epítetos y nombre
+ * científico van en cursiva (convención de nomenclatura).
+ */
+function TaxonomyGrid({ species }: { species: Species }) {
+  const theme = useTheme();
+  const scientificNameID = species.scientificNameID;
+  const rows: GridRowProps[] = [
+    {
+      label: SPECIES_LABELS.rowKingdom,
+      value: species.kingdom && SPECIES_KINGDOM_LABELS[species.kingdom],
+    },
+    { label: getPhylumLabel(species.kingdom), value: species.phylum },
+    { label: SPECIES_LABELS.rowClass, value: species.class },
+    { label: SPECIES_LABELS.rowOrder, value: species.order },
+    { label: SPECIES_LABELS.rowFamily, value: species.family },
+    { label: SPECIES_LABELS.rowGenus, value: species.genus, italic: true },
+    { label: SPECIES_LABELS.rowSpecificEpithet, value: species.specificEpithet, italic: true },
+    ...(species.infraspecificEpithet
+      ? [
+          {
+            label: SPECIES_LABELS.rowInfraspecificEpithet,
+            value: species.infraspecificEpithet,
+            italic: true,
+          },
+        ]
+      : []),
+    { label: SPECIES_LABELS.rowScientificName, value: species.scientificName, italic: true },
+    ...(scientificNameID
+      ? [
+          {
+            label: SPECIES_LABELS.rowScientificNameID,
+            value: scientificNameID,
+            onPress: isWebLink(scientificNameID)
+              ? () => void Linking.openURL(scientificNameID).catch(() => undefined)
+              : undefined,
+          },
+        ]
+      : []),
+  ];
+  return (
+    <View style={[styles.grid, { borderColor: theme.border }]}>
+      {rows.map((row, index) => (
+        <GridRow key={row.label} {...row} last={index === rows.length - 1} />
+      ))}
+    </View>
+  );
+}
+
+/** Solo se abren enlaces web (p. ej. la página de la especie en GBIF); otros identificadores son texto. */
+function isWebLink(value: string): boolean {
+  return /^https?:\/\/\S+$/i.test(value);
 }
 
 type SectionProps = {
@@ -224,18 +283,24 @@ function Section({ icon, title, children }: SectionProps) {
   );
 }
 
-function GridRow({
-  label,
-  value,
-  italic = false,
-  last = false,
-}: {
+type GridRowProps = {
   label: string;
   value: string | null;
   italic?: boolean;
   last?: boolean;
-}) {
+  /** Si está, el valor es un enlace. */
+  onPress?: () => void;
+};
+
+function GridRow({ label, value, italic = false, last = false, onPress }: GridRowProps) {
   const theme = useTheme();
+  const valueText = (
+    <ThemedText
+      style={[styles.gridValue, italic && styles.italic, onPress && styles.link]}
+      themeColor={onPress ? 'primary' : 'textLabel'}>
+      {value || SPECIES_LABELS.noData}
+    </ThemedText>
+  );
   return (
     <View
       style={[
@@ -245,9 +310,18 @@ function GridRow({
       <ThemedText style={styles.gridLabel} themeColor="textSecondary">
         {label}
       </ThemedText>
-      <ThemedText style={[styles.gridValue, italic && styles.italic]} themeColor="textLabel">
-        {value || SPECIES_LABELS.noData}
-      </ThemedText>
+      {onPress ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={SPECIES_LABELS.openScientificNameID}
+          accessibilityHint={value ?? undefined}
+          onPress={onPress}
+          style={styles.gridValueLink}>
+          {valueText}
+        </Pressable>
+      ) : (
+        valueText
+      )}
     </View>
   );
 }
@@ -361,6 +435,12 @@ const styles = StyleSheet.create({
   },
   italic: {
     fontStyle: 'italic',
+  },
+  gridValueLink: {
+    flex: 1,
+  },
+  link: {
+    textDecorationLine: 'underline',
   },
   paragraph: {
     lineHeight: 22,

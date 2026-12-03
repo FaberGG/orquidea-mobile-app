@@ -10,13 +10,19 @@ import { useQrResolution } from './use-qr-resolution';
 jest.mock('../api', () => ({ getSpecies: jest.fn() }));
 
 const SPECIES: Species = {
-  id: '8a48268f-50f0-44f2-a86d-882b4e3ea101',
+  taxonID: '8a48268f-50f0-44f2-a86d-882b4e3ea101',
   category: 'bird',
+  scientificNameID: null,
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   diet: 'Frutos',
   wetlandRole: 'Dispersor',
   conservationStatus: 'LC',
@@ -43,26 +49,26 @@ describe('useQrResolution', () => {
     jest.mocked(getSpecies).mockResolvedValue(SPECIES);
     const { result } = await renderHook(() => useQrResolution(), { wrapper: Wrapper });
 
-    await result.current.resolve(SPECIES.id);
+    await result.current.resolve(SPECIES.taxonID);
 
     expect(getSpecies).toHaveBeenCalledWith(
-      SPECIES.id,
+      SPECIES.taxonID,
       expect.objectContaining({ timeoutMs: 10_000, signal: expect.anything() }),
     );
-    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.id))).toEqual(SPECIES);
+    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.taxonID))).toEqual(SPECIES);
 
-    await result.current.resolve(SPECIES.id);
+    await result.current.resolve(SPECIES.taxonID);
     expect(getSpecies).toHaveBeenCalledTimes(2);
   });
 
   it('no publica en la caché normal una respuesta cuyo UUID no coincide', async () => {
-    jest.mocked(getSpecies).mockResolvedValue({ ...SPECIES, id: 'otra-ficha' });
+    jest.mocked(getSpecies).mockResolvedValue({ ...SPECIES, taxonID: 'otra-ficha' });
     const { result } = await renderHook(() => useQrResolution(), { wrapper: Wrapper });
 
-    await expect(result.current.resolve(SPECIES.id)).rejects.toThrow(
+    await expect(result.current.resolve(SPECIES.taxonID)).rejects.toThrow(
       'La ficha recibida no coincide con el código QR.',
     );
-    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.id))).toBeUndefined();
+    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.taxonID))).toBeUndefined();
   });
 
   it('cancela solo la consulta QR activa al salir', async () => {
@@ -77,21 +83,21 @@ describe('useQrResolution', () => {
     const { result } = await renderHook(() => useQrResolution(), { wrapper: Wrapper });
     let pending!: Promise<unknown>;
 
-    pending = result.current.resolve(SPECIES.id);
+    pending = result.current.resolve(SPECIES.taxonID);
     await waitFor(() => expect(requestSignal).toBeDefined());
 
     await result.current.cancel();
     await expect(pending).rejects.toThrow();
     await waitFor(() => expect(requestSignal?.aborted).toBe(true));
-    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.id))).toBeUndefined();
+    expect(queryClient.getQueryData(speciesKeys.detail(SPECIES.taxonID))).toBeUndefined();
   });
 
   it('HU-21: indica si la ficha del QR está guardada para abrirla sin conexión', async () => {
     const { result } = await renderHook(() => useQrResolution(), { wrapper: Wrapper });
-    expect(result.current.hasSavedSpecies(SPECIES.id)).toBe(false);
+    expect(result.current.hasSavedSpecies(SPECIES.taxonID)).toBe(false);
 
-    queryClient.setQueryData(speciesKeys.detail(SPECIES.id), SPECIES);
-    expect(result.current.hasSavedSpecies(SPECIES.id)).toBe(true);
+    queryClient.setQueryData(speciesKeys.detail(SPECIES.taxonID), SPECIES);
+    expect(result.current.hasSavedSpecies(SPECIES.taxonID)).toBe(true);
     expect(getSpecies).not.toHaveBeenCalled();
   });
 });

@@ -20,7 +20,7 @@ El contrato está integrado en el backend compartido `dev` y se mantiene documen
 | `urlFoto` | `photoUrl` |
 | `urlMiniatura` (480 px; si falta, la foto) | `thumbnailUrl` (listado de estaciones) |
 | `decimalLatitude`, `decimalLongitude` | `location: { latitude, longitude }` |
-| `fichas: [{ id, vernacularName, urlFoto, urlMiniatura }]` | `species: [{ id, vernacularName, photoUrl, thumbnailUrl }]` |
+| `fichas: [{ id, vernacularName, urlFoto, urlMiniatura }]` | `species: [{ taxonID, vernacularName, photoUrl, thumbnailUrl }]` (`vernacularName` puede ser `null`: es opcional en el modelo Taxon) |
 
 Al enviar, `fichaIds` va como **un solo campo separado por comas** (`id1,id2`), porque la subida nativa no
 permite repetir un campo. Sin fichas no se envía.

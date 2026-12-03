@@ -12,6 +12,7 @@ import { useSpeciesOfflineState } from '../hooks';
 import { type Species } from '../types';
 import { ConservationBadge, ConservationChip } from './conservation';
 import { PhotoUnavailable } from './photo-unavailable';
+import { getSpeciesDisplayName } from '../utils/species-names';
 
 /** Foto cuadrada (1:1); la imagen se recorta para llenarla, sin estirarse. */
 const PHOTO_ASPECT_RATIO = 1;
@@ -22,7 +23,8 @@ export type SpeciesCardProps = {
 };
 
 /**
- * Tarjeta del listado (Figma: "card-…"): foto, nombre común, código UICN, nombre científico y chips.
+ * Tarjeta del listado (Figma: "card-…"): foto, nombre común, código UICN, nombre científico y chips. Sin nombre
+ * común, el título es el nombre científico en cursiva y no se repite debajo.
  * HU-21: sin conexión, si la ficha no tiene todas sus fotos en el dispositivo lo indica con una etiqueta.
  */
 export function SpeciesCard({ species, onPress }: SpeciesCardProps) {
@@ -32,13 +34,13 @@ export function SpeciesCard({ species, onPress }: SpeciesCardProps) {
   const photosUnavailable = connectivity === 'offline' && offlineState === 'missing-photos';
   // Miniatura de la API para el listado; las copias offline antiguas no la tienen.
   const thumbnailUrl = species.thumbnailUrl ?? species.photoUrl;
+  const name = getSpeciesDisplayName(species);
+  const showScientificName = species.vernacularName !== null;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        photosUnavailable
-          ? `${species.vernacularName}. ${SPECIES_OFFLINE_LABELS.photosUnavailable}`
-          : species.vernacularName
+        photosUnavailable ? `${name}. ${SPECIES_OFFLINE_LABELS.photosUnavailable}` : name
       }
       onPress={() => onPress(species)}
       style={({ pressed }) => [
@@ -61,14 +63,19 @@ export function SpeciesCard({ species, onPress }: SpeciesCardProps) {
       )}
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <ThemedText style={styles.name} themeColor="textLabel" numberOfLines={1}>
-            {species.vernacularName}
+          <ThemedText
+            style={[styles.name, !showScientificName && styles.italic]}
+            themeColor="textLabel"
+            numberOfLines={1}>
+            {name}
           </ThemedText>
           <ConservationBadge status={species.conservationStatus} />
         </View>
-        <ThemedText style={styles.scientificName} themeColor="textMuted" numberOfLines={1}>
-          {species.scientificName}
-        </ThemedText>
+        {showScientificName && (
+          <ThemedText style={styles.scientificName} themeColor="textMuted" numberOfLines={1}>
+            {species.scientificName}
+          </ThemedText>
+        )}
         <View style={styles.chips}>
           <ConservationChip status={species.conservationStatus} />
           <View style={[styles.categoryChip, { backgroundColor: theme.backgroundSelected }]}>
@@ -127,6 +134,9 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.bold,
     fontSize: 17,
     lineHeight: 23,
+  },
+  italic: {
+    fontStyle: 'italic',
   },
   scientificName: {
     fontFamily: FontFamily.regular,

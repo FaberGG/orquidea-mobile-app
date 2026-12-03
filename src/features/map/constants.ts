@@ -30,6 +30,8 @@ export const MAP_LABELS = {
   closeDetails: 'Cerrar detalles de estación',
   openStation: (name: string) => `Ver estación ${name}`,
   species: (name: string) => `Abrir ficha de ${name}`,
+  /** Ficha enlazada sin nombre común (opcional en el modelo Taxon); la estación no recibe el científico. */
+  unnamedSpecies: 'Especie sin nombre común',
 } as const;
 
 /**

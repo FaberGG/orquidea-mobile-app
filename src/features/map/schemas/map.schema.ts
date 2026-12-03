@@ -21,7 +21,8 @@ const mapSegmentDtoSchema = z.object({
 
 const stationTaxonDtoSchema = z.object({
   id: z.string().uuid(),
-  vernacularName: z.string(),
+  // Opcional en el modelo Taxon: la ficha puede no tener nombre común.
+  vernacularName: z.string().nullish(),
   urlFoto: z.string().url().nullable(),
 });
 

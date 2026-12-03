@@ -15,3 +15,5 @@ export { prefetchSpeciesForOffline, speciesOfflineSource } from './hooks';
 // HU-21: resumen de la copia local para la pantalla "Contenido sin conexión" (`features/offline`).
 export { useSpeciesOfflineSummary } from './hooks';
 export { type Species } from './types';
+// Nombre que se muestra de una ficha (el común o, si no tiene, el científico).
+export { getSpeciesDisplayName } from './utils/species-names';

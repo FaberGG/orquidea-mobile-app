@@ -22,11 +22,17 @@ export function toSpeciesFormValues(species: Species): SpeciesFormValues {
     newPhotos: [],
     removedPhotoIds: [],
     category: species.category,
-    vernacularName: species.vernacularName,
+    vernacularName: species.vernacularName ?? '',
     scientificName: species.scientificName,
+    scientificNameID: species.scientificNameID ?? '',
+    kingdom: species.kingdom,
+    phylum: species.phylum ?? '',
+    class: species.class ?? '',
     order: species.order ?? '',
     family: species.family ?? '',
     genus: species.genus ?? '',
+    specificEpithet: species.specificEpithet ?? '',
+    infraspecificEpithet: species.infraspecificEpithet ?? '',
     diet: species.diet ?? '',
     wetlandRole: species.wetlandRole ?? '',
     conservationStatus: species.conservationStatus,
@@ -43,9 +49,9 @@ function conservationOptionsFor(current: ConservationStatus): ConservationStatus
 }
 
 /** HU-8: editar una ficha (Figma: "Editar ficha"). Requiere `species:update`. */
-export function SpeciesEditScreen({ id }: { id: string }) {
-  const { data, isPending, isError, refetch } = useSpecies(id);
-  const update = useUpdateSpecies(id);
+export function SpeciesEditScreen({ taxonID }: { taxonID: string }) {
+  const { data, isPending, isError, refetch } = useSpecies(taxonID);
+  const update = useUpdateSpecies(taxonID);
   const theme = useTheme();
 
   if (isPending) {

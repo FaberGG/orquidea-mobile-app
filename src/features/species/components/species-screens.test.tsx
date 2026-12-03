@@ -19,7 +19,7 @@ const fullSync = (species: Species[]) => ({
   syncedAt: '2026-11-10T15:30:00Z',
   complete: true,
   species,
-  deletedIds: [],
+  deletedTaxonIDs: [],
 });
 
 const SAFE_AREA_METRICS = {
@@ -28,13 +28,19 @@ const SAFE_AREA_METRICS = {
 };
 
 const AZULEJO: Species = {
-  id: 'ave-1',
+  taxonID: 'ave-1',
   category: 'bird',
+  scientificNameID: null,
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   diet: 'Frutos y néctar',
   wetlandRole: 'Dispersor de semillas',
   conservationStatus: 'LC',
@@ -45,7 +51,7 @@ const AZULEJO: Species = {
 
 const CARACOL: Species = {
   ...AZULEJO,
-  id: 'planta-1',
+  taxonID: 'planta-1',
   category: 'plant',
   vernacularName: 'Helecho',
   scientificName: 'Azolla filiculoides',
@@ -86,8 +92,8 @@ describe('SpeciesListScreen (HU-10)', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Azulejo' }));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/species/[id]',
-      params: { id: 'ave-1', ids: 'ave-1,planta-1' },
+      pathname: '/species/[taxonID]',
+      params: { taxonID: 'ave-1', taxonIDs: 'ave-1,planta-1' },
     });
   });
 
@@ -107,9 +113,9 @@ describe('SpeciesListScreen (HU-10)', () => {
   it('ordena por nombre común sin distinguir mayúsculas ni tildes', async () => {
     jest.mocked(syncSpecies).mockResolvedValue(
       fullSync([
-        { ...AZULEJO, id: 'a', vernacularName: 'Ñandú' },
-        { ...AZULEJO, id: 'b', vernacularName: 'Águila' },
-        { ...AZULEJO, id: 'c', vernacularName: 'nutria' },
+        { ...AZULEJO, taxonID: 'a', vernacularName: 'Ñandú' },
+        { ...AZULEJO, taxonID: 'b', vernacularName: 'Águila' },
+        { ...AZULEJO, taxonID: 'c', vernacularName: 'nutria' },
       ]),
     );
     await render(<SpeciesListScreen />, {
@@ -119,8 +125,8 @@ describe('SpeciesListScreen (HU-10)', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Águila' }));
     expect(router.push).toHaveBeenCalledWith({
-      pathname: '/species/[id]',
-      params: { id: 'b', ids: 'b,c,a' },
+      pathname: '/species/[taxonID]',
+      params: { taxonID: 'b', taxonIDs: 'b,c,a' },
     });
   });
 
@@ -155,7 +161,7 @@ describe('SpeciesListScreen (HU-10)', () => {
 describe('SpeciesDetailScreen (HU-10 detalle, HU-8 y HU-9 por rol)', () => {
   async function renderDetail(role: Role) {
     jest.mocked(getSpecies).mockResolvedValue(AZULEJO);
-    await render(<SpeciesDetailScreen id="ave-1" />, {
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role={role} {...props} />,
     });
     expect(await screen.findByText('Azulejo')).toBeTruthy();
@@ -170,7 +176,7 @@ describe('SpeciesDetailScreen (HU-10 detalle, HU-8 y HU-9 por rol)', () => {
         { id: 'f2', url: 'http://localhost:9000/f2.jpg' },
       ],
     });
-    await render(<SpeciesDetailScreen id="ave-1" />, {
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role="visitor" {...props} />,
     });
 
@@ -181,10 +187,82 @@ describe('SpeciesDetailScreen (HU-10 detalle, HU-8 y HU-9 por rol)', () => {
 
   it('muestra la taxonomía y el rol en el humedal solo como texto', async () => {
     await renderDetail('visitor');
-    expect(screen.getByText('Taxonomía')).toBeTruthy();
+    expect(screen.getByText('Clasificación taxonómica')).toBeTruthy();
     expect(screen.getByText('Passeriformes')).toBeTruthy();
     expect(screen.getByText('Dispersor de semillas')).toBeTruthy();
     expect(screen.getByText('Rol en el humedal')).toBeTruthy();
+  });
+
+  it('muestra la jerarquía completa en orden, de reino a epíteto específico', async () => {
+    await renderDetail('visitor');
+    const rows = [
+      ['Reino', 'Animalia'],
+      ['Filo', 'Chordata'],
+      ['Clase', 'Aves'],
+      ['Orden', 'Passeriformes'],
+      ['Familia', 'Thraupidae'],
+      ['Género', 'Thraupis'],
+      ['Epíteto específico', 'episcopus'],
+      ['Nombre científico', 'Thraupis episcopus'],
+    ];
+    for (const [label, value] of rows) {
+      expect(screen.getByText(label)).toBeTruthy();
+      expect(screen.getAllByText(value).length).toBeGreaterThan(0);
+    }
+    // Sin subespecie ni identificador global, esas filas no aparecen.
+    expect(screen.queryByText('Epíteto infraespecífico')).toBeNull();
+    expect(screen.queryByText('Identificador global')).toBeNull();
+  });
+
+  it('muestra "Sin información" en los rangos no registrados', async () => {
+    jest.mocked(getSpecies).mockResolvedValue({ ...AZULEJO, phylum: null, class: null });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, {
+      wrapper: (props) => <Providers role="visitor" {...props} />,
+    });
+    expect(await screen.findByText('Azulejo')).toBeTruthy();
+    expect(screen.getAllByText('Sin información')).toHaveLength(2);
+  });
+
+  it('en plantas llama "División" al filo y muestra el epíteto infraespecífico', async () => {
+    jest.mocked(getSpecies).mockResolvedValue({
+      ...CARACOL,
+      kingdom: 'PLANTAE',
+      phylum: 'Tracheophyta',
+      infraspecificEpithet: 'cana',
+    });
+    await render(<SpeciesDetailScreen taxonID="planta-1" />, {
+      wrapper: (props) => <Providers role="visitor" {...props} />,
+    });
+    expect(await screen.findByText('División')).toBeTruthy();
+    expect(screen.queryByText('Filo')).toBeNull();
+    expect(screen.getByText('Plantae')).toBeTruthy();
+    expect(screen.getByText('Epíteto infraespecífico')).toBeTruthy();
+    expect(screen.getByText('cana')).toBeTruthy();
+  });
+
+  it('sin nombre común usa el nombre científico como título, en cursiva', async () => {
+    jest.mocked(getSpecies).mockResolvedValue({ ...AZULEJO, vernacularName: null });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, {
+      wrapper: (props) => <Providers role="visitor" {...props} />,
+    });
+    const title = await screen.findByRole('header', { name: 'Thraupis episcopus' });
+    expect(title).toHaveStyle({ fontStyle: 'italic' });
+    expect(screen.queryByText('Azulejo')).toBeNull();
+  });
+
+  it('muestra el identificador global como enlace si es una URL', async () => {
+    jest.mocked(getSpecies).mockResolvedValue({
+      ...AZULEJO,
+      scientificNameID: 'https://www.gbif.org/species/2488361',
+    });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, {
+      wrapper: (props) => <Providers role="visitor" {...props} />,
+    });
+    expect(await screen.findByText('Identificador global')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Abrir el identificador global de la especie' }),
+    ).toBeTruthy();
+    expect(screen.getByText('https://www.gbif.org/species/2488361')).toBeTruthy();
   });
 
   it('el visitante y el usuario registrado no ven editar ni eliminar', async () => {
@@ -213,7 +291,7 @@ describe('SpeciesDetailScreen (HU-10 detalle, HU-8 y HU-9 por rol)', () => {
       .mockRejectedValue(
         new ApiError({ status: 404, kind: 'http', path: '/api/fichas-taxonomicas/x' }),
       );
-    await render(<SpeciesDetailScreen id="x" />, {
+    await render(<SpeciesDetailScreen taxonID="x" />, {
       wrapper: (props) => <Providers role="visitor" {...props} />,
     });
     expect(await screen.findByText('Esta ficha no existe o ya no está disponible.')).toBeTruthy();

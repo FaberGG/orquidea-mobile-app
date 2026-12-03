@@ -35,11 +35,17 @@ const photo = (name: string) =>
 
 const INPUT: SpeciesInput = {
   category: 'bird',
-  vernacularName: 'Azulejo',
+  scientificNameID: '',
   scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: '',
+  class: '',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
+  specificEpithet: '',
+  infraspecificEpithet: '',
   diet: 'Frutos',
   wetlandRole: 'Dispersor',
   conservationStatus: 'LC',
@@ -98,7 +104,7 @@ describe('createSpecies (HU-7 v2.0, contrato inferido SCRUM-47)', () => {
     });
 
     expect(uploadMultipart).toHaveBeenCalledTimes(2);
-    expect(result.species.id).toBe(ID);
+    expect(result.species.taxonID).toBe(ID);
     expect(result.pendingPhotos.map((item) => item.uri)).toEqual([
       'file:///dos.jpg',
       'file:///tres.jpg',

@@ -157,6 +157,7 @@ con `setOfflineJson` y enviarlo en `If-None-Match`; con `304` devolver los datos
 - Si cambia la forma de un modelo persistido, subir `OFFLINE_CACHE_BUSTER` en
   `src/lib/offline/query-persistence.ts`. Ojo: eso borra toda la copia, y una actualización puede abrirse por
   primera vez sin red. Si el cambio lo permite, es mejor usar una clave nueva y mostrar la anterior hasta la
-  primera sincronización (así se migraron las fichas: `LEGACY_SPECIES_LIST_KEY`), o agregar campos que la UI
-  trate como opcionales (`thumbnailUrl ?? photoUrl`).
+  primera sincronización, o agregar campos que la UI trate como opcionales (`thumbnailUrl ?? photoUrl`). El modelo
+  Taxon de las fichas (`id` → `taxonID`) subió el buster a `orquidea-offline-v2`: la sincronización por cambios
+  no habría vuelto a traer las fichas sin modificar con la forma nueva.
 - No llamar a `expo-sqlite` ni a `expo-file-system` directamente para datos offline: usar `@/lib/offline`.

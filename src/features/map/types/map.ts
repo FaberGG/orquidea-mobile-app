@@ -15,9 +15,12 @@ export type TrailSegment = {
   coordinates: Coordinates[];
 };
 
+/** Ficha enlazada desde una estación del mapa (`StationTaxonDto`). */
 export type StationTaxon = {
-  id: string;
-  commonName: string;
+  /** `taxonID` de la ficha (la API lo envía como `id`). */
+  taxonID: string;
+  /** Nombre común; `null` si la ficha no lo tiene (es opcional en el modelo Taxon). */
+  commonName: string | null;
   photoUrl: string | null;
 };
 
