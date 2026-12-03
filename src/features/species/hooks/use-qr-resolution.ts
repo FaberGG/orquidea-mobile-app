@@ -12,24 +12,23 @@ export function useQrResolution() {
   const activeKey = useRef<readonly unknown[] | null>(null);
 
   const resolve = useCallback(
-    async (speciesId: string) => {
+    async (taxonID: string) => {
       const currentAttempt = ++attempt.current;
-      const queryKey = speciesQrKeys.resolve(sessionId, currentAttempt, speciesId);
+      const queryKey = speciesQrKeys.resolve(sessionId, currentAttempt, taxonID);
       activeKey.current = queryKey;
       const species = await queryClient.fetchQuery({
         queryKey,
-        queryFn: ({ signal }) =>
-          getSpecies(speciesId, { signal, timeoutMs: SPECIES_QR_TIMEOUT_MS }),
+        queryFn: ({ signal }) => getSpecies(taxonID, { signal, timeoutMs: SPECIES_QR_TIMEOUT_MS }),
         retry: false,
         staleTime: 0,
         gcTime: 0,
         networkMode: 'always',
       });
 
-      if (species.id !== speciesId || attempt.current !== currentAttempt) {
+      if (species.taxonID !== taxonID || attempt.current !== currentAttempt) {
         throw new Error('La ficha recibida no coincide con el código QR.');
       }
-      queryClient.setQueryData(speciesKeys.detail(speciesId), species);
+      queryClient.setQueryData(speciesKeys.detail(taxonID), species);
       return species;
     },
     [queryClient, sessionId],
@@ -40,7 +39,7 @@ export function useQrResolution() {
    * descargó antes, se abre la copia guardada (ADR-0017). Nunca se usa con conexión: ahí manda la API.
    */
   const hasSavedSpecies = useCallback(
-    (speciesId: string) => queryClient.getQueryData(speciesKeys.detail(speciesId)) !== undefined,
+    (taxonID: string) => queryClient.getQueryData(speciesKeys.detail(taxonID)) !== undefined,
     [queryClient],
   );
 

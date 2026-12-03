@@ -112,19 +112,19 @@ export function SpeciesQrScannerScreen() {
     }, [cancel, refreshPermission]),
   );
 
-  const resolveSpecies = async (id: string) => {
+  const resolveSpecies = async (taxonID: string) => {
     const generation = ++requestGeneration.current;
     const isCurrent = () => generation === requestGeneration.current && active.current;
-    pendingSpeciesIdRef.current = id;
-    setPendingSpeciesId(id);
+    pendingSpeciesIdRef.current = taxonID;
+    setPendingSpeciesId(taxonID);
     setMessage(null);
     setTorchOn(false);
     const connectivity = await refreshNetworkStatus();
     if (!isCurrent()) return;
     if (connectivity === 'offline') {
       // HU-21: sin red se abre la ficha guardada si existe; si no, se pide conexión (HU-11 CA3).
-      if (hasSavedSpecies(id)) {
-        router.push({ pathname: '/species/[id]', params: { id, source: 'qr' } });
+      if (hasSavedSpecies(taxonID)) {
+        router.push({ pathname: '/species/[taxonID]', params: { taxonID, source: 'qr' } });
       } else {
         setMessage(SPECIES_QR_LABELS.offline);
       }
@@ -133,8 +133,9 @@ export function SpeciesQrScannerScreen() {
     loadingRef.current = true;
     setLoading(true);
     try {
-      await resolve(id);
-      if (isCurrent()) router.push({ pathname: '/species/[id]', params: { id, source: 'qr' } });
+      await resolve(taxonID);
+      if (isCurrent())
+        router.push({ pathname: '/species/[taxonID]', params: { taxonID, source: 'qr' } });
     } catch (error) {
       if (!isCurrent()) return;
       if (isApiError(error) && error.status === 404) {
@@ -142,8 +143,8 @@ export function SpeciesQrScannerScreen() {
       } else {
         const currentConnectivity = await refreshNetworkStatus();
         if (!isCurrent()) return;
-        if (currentConnectivity === 'offline' && hasSavedSpecies(id)) {
-          router.push({ pathname: '/species/[id]', params: { id, source: 'qr' } });
+        if (currentConnectivity === 'offline' && hasSavedSpecies(taxonID)) {
+          router.push({ pathname: '/species/[taxonID]', params: { taxonID, source: 'qr' } });
           return;
         }
         setMessage(
@@ -163,12 +164,12 @@ export function SpeciesQrScannerScreen() {
   const onBarcodeScanned = async ({ data }: { data: string }) => {
     if (handled.current) return;
     handled.current = true;
-    const id = parseSpeciesQr(data);
-    if (!id) {
+    const taxonID = parseSpeciesQr(data);
+    if (!taxonID) {
       setMessage(SPECIES_QR_LABELS.invalidQr);
       return;
     }
-    await resolveSpecies(id);
+    await resolveSpecies(taxonID);
   };
 
   const scanAgain = () => {

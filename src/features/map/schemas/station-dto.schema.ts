@@ -4,7 +4,8 @@ import { z } from 'zod';
 
 export const stationSpeciesDtoSchema = z.object({
   id: z.string().min(1),
-  vernacularName: z.string(),
+  // Opcional en el modelo Taxon: la ficha puede no tener nombre común.
+  vernacularName: z.string().nullish(),
   urlFoto: z.string().nullish(),
   /** Miniatura de 480 px de la foto principal de la ficha. */
   urlMiniatura: z.string().nullish(),

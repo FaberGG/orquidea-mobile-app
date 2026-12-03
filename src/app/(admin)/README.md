@@ -11,7 +11,7 @@ se declaran las rutas.
 |---|---|---|---|---|
 | `_layout.tsx` | — | Stack sin encabezado (las pantallas dibujan el suyo) | — | ✅ |
 | [`species/new.tsx`](species/README.md) | `/species/new` | `SpeciesCreateScreen` | HU-7 | ✅ |
-| [`species/[id]/edit.tsx`](species/README.md) | `/species/:id/edit` | `SpeciesEditScreen` | HU-8 | ✅ |
+| [`species/[taxonID]/edit.tsx`](species/README.md) | `/species/:taxonID/edit` | `SpeciesEditScreen` | HU-8 | ✅ |
 | `announcements/new.tsx` | `/announcements/new` | `PublishAnnouncementScreen` (`@/features/content`) | HU-16 | ✅ |
 | `announcements/[id]/edit.tsx` | `/announcements/:id/edit` | `EditAnnouncementScreen` (`@/features/content`), con `announcements:manage`. Se abre con **EDITAR** en la lista de Anuncios | SCRUM-71 | ✅ |
 | `wetland/new.tsx` | `/wetland/new` | `CreateWetlandComponentScreen` (`@/features/content`), con `content:manage` | HU-25 | ✅ |

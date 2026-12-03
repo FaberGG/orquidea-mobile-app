@@ -149,8 +149,8 @@ export function MapScreen() {
     }
   };
 
-  const openSpecies = (speciesId: string) => {
-    router.push({ pathname: '/species/[id]', params: { id: speciesId } });
+  const openSpecies = (taxonID: string) => {
+    router.push({ pathname: '/species/[taxonID]', params: { taxonID } });
   };
 
   return (

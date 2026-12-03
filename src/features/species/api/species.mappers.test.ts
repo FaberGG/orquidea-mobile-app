@@ -1,14 +1,21 @@
 import { CONSERVATION_CODES, CONSERVATION_STATUSES } from '../constants';
-import { toSpecies, toSpeciesSync } from './species.mappers';
+import { type SpeciesInput } from '../types';
+import { toSpecies, toSpeciesFields, toSpeciesSync } from './species.mappers';
 
 const DTO = {
   id: '5b0c7f0e-2f5d-4a8e-9a57-0c7d3c1b6e21',
   categoria: 'AVE',
+  scientificNameID: 'https://www.gbif.org/species/2488361',
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   alimentacion: 'Frutos, néctar e insectos pequeños',
   rolEnHumedal: 'Dispersor de semillas',
   estadoConservacion: 'LC',
@@ -16,15 +23,21 @@ const DTO = {
 };
 
 describe('species mappers', () => {
-  it('traduce TaxonDto a Species (categoría, campos y foto)', () => {
+  it('traduce TaxonDto a Species (taxonID, jerarquía, campos y foto)', () => {
     expect(toSpecies(DTO)).toEqual({
-      id: DTO.id,
+      taxonID: DTO.id,
       category: 'bird',
+      scientificNameID: 'https://www.gbif.org/species/2488361',
+      scientificName: 'Thraupis episcopus',
+      vernacularName: 'Azulejo',
+      kingdom: 'ANIMALIA',
+      phylum: 'Chordata',
+      class: 'Aves',
       order: 'Passeriformes',
       family: 'Thraupidae',
       genus: 'Thraupis',
-      scientificName: 'Thraupis episcopus',
-      vernacularName: 'Azulejo',
+      specificEpithet: 'episcopus',
+      infraspecificEpithet: null,
       diet: 'Frutos, néctar e insectos pequeños',
       wetlandRole: 'Dispersor de semillas',
       conservationStatus: 'LC',
@@ -32,6 +45,38 @@ describe('species mappers', () => {
       thumbnailUrl: DTO.urlFoto,
       photos: [{ id: null, url: DTO.urlFoto }],
     });
+  });
+
+  it('acepta una ficha con solo el nombre científico (modelo Taxon: el resto es opcional)', () => {
+    const species = toSpecies({
+      id: DTO.id,
+      categoria: 'HONGO',
+      scientificName: 'Amanita muscaria',
+      vernacularName: null,
+      alimentacion: 'Materia orgánica',
+      rolEnHumedal: 'Descomponedor',
+      estadoConservacion: 'NE',
+    });
+    expect(species).toMatchObject({
+      taxonID: DTO.id,
+      scientificName: 'Amanita muscaria',
+      scientificNameID: null,
+      vernacularName: null,
+      kingdom: null,
+      phylum: null,
+      class: null,
+      order: null,
+      family: null,
+      genus: null,
+      specificEpithet: null,
+      infraspecificEpithet: null,
+    });
+  });
+
+  it('conserva el epíteto infraespecífico y deja null el nombre común vacío', () => {
+    const species = toSpecies({ ...DTO, infraspecificEpithet: 'cana', vernacularName: '  ' });
+    expect(species.infraspecificEpithet).toBe('cana');
+    expect(species.vernacularName).toBeNull();
   });
 
   it('traduce las fotos de v2.0 en orden y toma la primera como principal', () => {
@@ -104,6 +149,7 @@ describe('species mappers', () => {
   it('rechaza una respuesta que no cumple el contrato', () => {
     expect(() => toSpecies({ ...DTO, categoria: 'PEZ' })).toThrow();
     expect(() => toSpecies({ ...DTO, estadoConservacion: 'XX' })).toThrow();
+    expect(() => toSpecies({ ...DTO, kingdom: 'PROTISTA' })).toThrow();
   });
 
   it('traduce la respuesta de sincronización (HU-21)', () => {
@@ -118,10 +164,10 @@ describe('species mappers', () => {
       syncedAt: '2026-11-10T15:30:00.123456Z',
       complete: false,
       species: [toSpecies(DTO)],
-      deletedIds: ['borrada'],
+      deletedTaxonIDs: ['borrada'],
     });
     expect(
-      toSpeciesSync({ fechaSincronizacion: 'x', completa: true, fichas: [] }).deletedIds,
+      toSpeciesSync({ fechaSincronizacion: 'x', completa: true, fichas: [] }).deletedTaxonIDs,
     ).toEqual([]);
   });
 
@@ -133,6 +179,72 @@ describe('species mappers', () => {
         fichas: [{ ...DTO, categoria: 'PEZ' }],
       }),
     ).toThrow();
+  });
+});
+
+describe('toSpeciesFields (TaxonRequest)', () => {
+  const INPUT: SpeciesInput = {
+    category: 'bird',
+    scientificNameID: ' https://www.gbif.org/species/2488361 ',
+    scientificName: ' Thraupis episcopus ',
+    vernacularName: 'Azulejo',
+    kingdom: 'ANIMALIA',
+    phylum: 'Chordata',
+    class: 'Aves',
+    order: 'Passeriformes',
+    family: 'Thraupidae',
+    genus: 'Thraupis',
+    specificEpithet: 'episcopus',
+    infraspecificEpithet: 'cana',
+    diet: 'Frutos',
+    wetlandRole: 'Dispersor',
+    conservationStatus: 'LC',
+    newPhotos: [],
+    removedPhotoIds: [],
+  };
+
+  it('envía la jerarquía completa y scientificNameID, sin espacios sobrantes', () => {
+    expect(toSpeciesFields(INPUT)).toEqual({
+      categoria: 'AVE',
+      scientificNameID: 'https://www.gbif.org/species/2488361',
+      scientificName: 'Thraupis episcopus',
+      vernacularName: 'Azulejo',
+      kingdom: 'ANIMALIA',
+      phylum: 'Chordata',
+      class: 'Aves',
+      order: 'Passeriformes',
+      family: 'Thraupidae',
+      genus: 'Thraupis',
+      specificEpithet: 'episcopus',
+      infraspecificEpithet: 'cana',
+      alimentacion: 'Frutos',
+      rolEnHumedal: 'Dispersor',
+      estadoConservacion: 'LC',
+    });
+  });
+
+  it('no envía los campos opcionales vacíos', () => {
+    expect(
+      toSpeciesFields({
+        ...INPUT,
+        scientificNameID: '',
+        vernacularName: '   ',
+        kingdom: null,
+        phylum: '',
+        class: '',
+        order: '',
+        family: '',
+        genus: '',
+        specificEpithet: '',
+        infraspecificEpithet: '',
+      }),
+    ).toEqual({
+      categoria: 'AVE',
+      scientificName: 'Thraupis episcopus',
+      alimentacion: 'Frutos',
+      rolEnHumedal: 'Dispersor',
+      estadoConservacion: 'LC',
+    });
   });
 });
 

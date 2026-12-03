@@ -11,16 +11,29 @@ HE-3 → "Listar fichas" y "Detalle ficha".
 |---|---|---|---|
 | HU-10 | Listado por categoría (chips con ícono) y detalle | Todos | ✅ Implementado (sin búsqueda: la API aún no la tiene) |
 | HU-7 | Crear ficha | Admin+ | ✅ Formulario de `(admin)/species/new` (Figma "Crear ficha"). v2.0: varias fotos, con contrato inferido ([`fichas-varias-fotos.md`](../../../docs/api/fichas-varias-fotos.md)) |
-| HU-8 | Editar ficha | Admin+ | ✅ Formulario de `(admin)/species/[id]/edit` (Figma "Editar ficha") |
+| HU-8 | Editar ficha | Admin+ | ✅ Formulario de `(admin)/species/[taxonID]/edit` (Figma "Editar ficha") |
 | HU-9 | Eliminar ficha | Admin+ | Bloqueada: la API no tiene `DELETE` (docs/api B1), por eso el botón no se muestra |
 | HU-11 | Escanear QR para consultar la ficha | Todos | Escáner interno implementado; pruebas físicas pendientes |
 | HU-11 (gestión QR) | Obtener el PNG de una ficha y guardarlo/compartirlo desde el detalle | Admin y superadmin | Implementado localmente; validación física pendiente |
 
 ## Modelo
 
-`Species`: `id`, `category` (`bird` | `plant` | `insect` | `mammal` | `reptile` | `amphibian` | `fungus`), `order`, `family`, `genus`, `scientificName`,
-`vernacularName`, `diet`, `wetlandRole`, `conservationStatus`, `photoUrl` (principal) y `photos` (todas, en orden). Los campos opcionales son `null`
-cuando la API los envía vacíos.
+`Species` (modelo Taxon, Darwin Core): `taxonID` (la API lo envía como `id`), `category` (`bird` | `plant` |
+`insect` | `mammal` | `reptile` | `amphibian` | `fungus`), `scientificNameID`, `scientificName`, `vernacularName`,
+la jerarquía `kingdom` (`ANIMALIA` | `PLANTAE` | `FUNGI`), `phylum`, `class`, `order`, `family`, `genus`,
+`specificEpithet` e `infraspecificEpithet`, y `diet`, `wetlandRole`, `conservationStatus`, `photoUrl` (principal) y
+`photos` (todas, en orden). Los campos opcionales son `null` cuando la API los envía vacíos.
+
+- Solo `scientificName` es obligatorio entre los nombres. Sin nombre común, la app muestra el científico (en
+  cursiva) como título: `getSpeciesDisplayName`.
+- Formulario (HU-7, HU-8): obligatorios categoría, nombre científico, alimentación, rol en el humedal, estado de
+  conservación y al menos una foto. El nombre común, el identificador global (`scientificNameID`, texto libre por
+  ahora; podría autocompletarse desde GBIF o Catalogue of Life) y la sección **Clasificación taxonómica**
+  (reino → filo o división → clase → orden → familia → género → epíteto específico → epíteto infraespecífico) son
+  opcionales.
+- Detalle: la sección **Clasificación taxonómica** muestra la jerarquía completa en ese orden y el nombre
+  científico en cursiva. En plantas y hongos el filo se llama "División". El epíteto infraespecífico y el
+  identificador global solo aparecen si se registraron; el identificador se abre como enlace si es una URL.
 
 El rol en el humedal se muestra **solo como texto**: la API aún no clasifica el rol de cada especie.
 
@@ -74,17 +87,18 @@ El rol en el humedal se muestra **solo como texto**: la API aún no clasifica el
   solo pide lo que cambió (`modificadoDesde`), guarda por `id` y quita los `idsEliminados`. Un `400` por cursor
   inválido repite la descarga completa.
 - El listado se lee **siempre** de esa copia, en línea y sin conexión: los chips filtran en el dispositivo y el
-  orden es el de la API (nombre común sin distinguir mayúsculas ni tildes). La app no usa el listado paginado
+  orden es por el nombre que se muestra (el común o, si no tiene, el científico), sin distinguir mayúsculas ni
+  tildes. La app no usa el listado paginado
   `GET /api/fichas-taxonomicas`. Al montarse, el listado pide los cambios; las mutaciones invalidan
   `speciesKeys.all` y con eso también.
 - `speciesOfflineSource` (exportada en `index.ts`) sincroniza la copia, siembra el detalle de cada ficha y
   devuelve las fotos a descargar (miniatura del listado y todas las fotos del detalle); la llama
   `features/offline` al abrir la app y al reconectar.
-- Sin conexión y sin copia, el listado y el detalle muestran el mensaje del CA2. La copia del formato anterior
-  (`LEGACY_SPECIES_LIST_KEY`) se muestra mientras no haya sincronizado la nueva y se borra después.
+- Sin conexión y sin copia, el listado y el detalle muestran el mensaje del CA2.
 - El escáner QR, con desconexión confirmada, abre la ficha guardada si existe (HU-11 CA3).
 - Las fotos de la API se muestran con `OfflineImage` (archivo local si ya se descargó).
-- SCRUM-61 (modelo Darwin Core) cambiará `TaxonDto`: ajustar el mapper y subir `OFFLINE_CACHE_BUSTER`.
+- El modelo Taxon (`id` → `taxonID`, jerarquía, nombre común opcional) subió `OFFLINE_CACHE_BUSTER` a `v2`: la
+  sincronización por cambios no habría vuelto a traer las fichas sin modificar con la forma nueva.
 # Fichas taxonómicas
 
 Feature de listado, detalle y administración de fichas taxonómicas. El flujo HU-11 vive en

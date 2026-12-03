@@ -30,9 +30,12 @@ export function SpeciesListScreen() {
   const showError = isError && data === undefined;
 
   const openDetail = (species: Species) => {
-    // `ids` permite deslizar en el detalle entre las fichas, en el orden de esta lista.
-    const ids = (data ?? []).map((item) => item.id).join(',');
-    router.push({ pathname: '/species/[id]', params: { id: species.id, ids } });
+    // `taxonIDs` permite deslizar en el detalle entre las fichas, en el orden de esta lista.
+    const taxonIDs = (data ?? []).map((item) => item.taxonID).join(',');
+    router.push({
+      pathname: '/species/[taxonID]',
+      params: { taxonID: species.taxonID, taxonIDs },
+    });
   };
 
   return (
@@ -74,7 +77,7 @@ export function SpeciesListScreen() {
       {data !== undefined && data.length > 0 && (
         <FlatList
           data={data}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.taxonID}
           renderItem={({ item }) => <SpeciesCard species={item} onPress={openDetail} />}
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.separator} />}

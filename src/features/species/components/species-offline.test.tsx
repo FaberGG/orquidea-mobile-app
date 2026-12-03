@@ -8,12 +8,7 @@ import { getOfflineFileUri, registerOfflineQueries } from '@/lib/offline';
 import { RoleProvider } from '@/permissions';
 
 import { getSpecies, syncSpecies } from '../api';
-import {
-  LEGACY_SPECIES_LIST_KEY,
-  SPECIES_LABELS,
-  SPECIES_OFFLINE_LABELS,
-  speciesKeys,
-} from '../constants';
+import { SPECIES_LABELS, SPECIES_OFFLINE_LABELS, speciesKeys } from '../constants';
 import { prefetchSpeciesForOffline } from '../hooks';
 import { type Species, type SpeciesCatalog, type SpeciesSync } from '../types';
 import { SpeciesDetailScreen } from './species-detail-screen';
@@ -32,13 +27,19 @@ const SAFE_AREA_METRICS = {
 };
 
 const AZULEJO: Species = {
-  id: 'ave-1',
+  taxonID: 'ave-1',
   category: 'bird',
+  scientificNameID: null,
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   diet: 'Frutos y néctar',
   wetlandRole: 'Dispersor de semillas',
   conservationStatus: 'LC',
@@ -52,7 +53,7 @@ const AZULEJO: Species = {
 
 const HELECHO: Species = {
   ...AZULEJO,
-  id: 'planta-1',
+  taxonID: 'planta-1',
   category: 'plant',
   vernacularName: 'Helecho',
   scientificName: 'Azolla filiculoides',
@@ -65,7 +66,7 @@ const sync = (overrides: Partial<SpeciesSync>): SpeciesSync => ({
   syncedAt: 'T1',
   complete: true,
   species: [],
-  deletedIds: [],
+  deletedTaxonIDs: [],
   ...overrides,
 });
 
@@ -117,7 +118,7 @@ describe('prefetchSpeciesForOffline (HU-21)', () => {
 
   it('por cambios: envía el cursor, reemplaza las fichas repetidas y quita las eliminadas', async () => {
     const editado = { ...AZULEJO, vernacularName: 'Azulejo común' };
-    const nueva = { ...HELECHO, id: 'planta-2', vernacularName: 'Buchón' };
+    const nueva = { ...HELECHO, taxonID: 'planta-2', vernacularName: 'Buchón' };
     jest
       .mocked(syncSpecies)
       .mockResolvedValueOnce(sync({ species: [AZULEJO, HELECHO] }))
@@ -126,7 +127,7 @@ describe('prefetchSpeciesForOffline (HU-21)', () => {
           syncedAt: 'T2',
           complete: false,
           species: [editado, nueva],
-          deletedIds: ['planta-1', 'nunca-descargada'],
+          deletedTaxonIDs: ['planta-1', 'nunca-descargada'],
         }),
       );
 
@@ -175,15 +176,6 @@ describe('prefetchSpeciesForOffline (HU-21)', () => {
     await expect(prefetchSpeciesForOffline(queryClient)).rejects.toThrow('sin red');
     expect(catalog()).toEqual({ syncedAt: 'T1', species: [AZULEJO] });
   });
-
-  it('borra la copia del formato anterior tras sincronizar', async () => {
-    queryClient.setQueryData(LEGACY_SPECIES_LIST_KEY, [AZULEJO]);
-    jest.mocked(syncSpecies).mockResolvedValue(sync({ species: [AZULEJO] }));
-
-    await prefetchSpeciesForOffline(queryClient);
-
-    expect(queryClient.getQueryData(LEGACY_SPECIES_LIST_KEY)).toBeUndefined();
-  });
 });
 
 describe('fichas sin conexión (HU-21)', () => {
@@ -211,20 +203,10 @@ describe('fichas sin conexión (HU-21)', () => {
     expect(syncSpecies).not.toHaveBeenCalled();
   });
 
-  it('CA1: tras actualizar la app sin conexión muestra la copia del formato anterior', async () => {
-    queryClient.setQueryData(LEGACY_SPECIES_LIST_KEY, [HELECHO, AZULEJO]);
-    onlineManager.setOnline(false);
-    await render(<SpeciesListScreen />, { wrapper: Providers });
-
-    expect(await screen.findByText('Azulejo')).toBeTruthy();
-    expect(screen.getByText('Helecho')).toBeTruthy();
-    expect(syncSpecies).not.toHaveBeenCalled();
-  });
-
   it('CA1: abre el detalle guardado de una ficha', async () => {
     queryClient.setQueryData(speciesKeys.detail('ave-1'), AZULEJO);
     onlineManager.setOnline(false);
-    await render(<SpeciesDetailScreen id="ave-1" />, { wrapper: Providers });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, { wrapper: Providers });
 
     expect(await screen.findByText('Frutos y néctar')).toBeTruthy();
     expect(getSpecies).not.toHaveBeenCalled();
@@ -232,7 +214,7 @@ describe('fichas sin conexión (HU-21)', () => {
 
   it('CA2: el detalle de una ficha no descargada pide conexión', async () => {
     onlineManager.setOnline(false);
-    await render(<SpeciesDetailScreen id="ave-9" />, { wrapper: Providers });
+    await render(<SpeciesDetailScreen taxonID="ave-9" />, { wrapper: Providers });
 
     expect(
       await screen.findByText(
@@ -275,7 +257,7 @@ describe('fichas sin conexión (HU-21)', () => {
       .mockImplementation((url) => (url === AZULEJO.photos[0]?.url ? `file:///${url}` : null));
     queryClient.setQueryData(speciesKeys.detail('ave-1'), AZULEJO);
     onlineManager.setOnline(false);
-    await render(<SpeciesDetailScreen id="ave-1" />, { wrapper: Providers });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, { wrapper: Providers });
 
     expect(await screen.findByText(SPECIES_OFFLINE_LABELS.photoUnavailable)).toBeTruthy();
     expect(screen.getAllByText(SPECIES_OFFLINE_LABELS.photoUnavailable)).toHaveLength(1);
@@ -284,7 +266,7 @@ describe('fichas sin conexión (HU-21)', () => {
   it('con conexión no muestra avisos de fotos aunque no estén descargadas', async () => {
     queryClient.setQueryData(speciesKeys.detail('ave-1'), AZULEJO);
     jest.mocked(getSpecies).mockResolvedValue(AZULEJO);
-    await render(<SpeciesDetailScreen id="ave-1" />, { wrapper: Providers });
+    await render(<SpeciesDetailScreen taxonID="ave-1" />, { wrapper: Providers });
 
     expect(await screen.findByText('Frutos y néctar')).toBeTruthy();
     expect(screen.queryByText(SPECIES_OFFLINE_LABELS.photoUnavailable)).toBeNull();

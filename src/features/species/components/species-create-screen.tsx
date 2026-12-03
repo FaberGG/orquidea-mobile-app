@@ -23,9 +23,15 @@ export const EMPTY_SPECIES_FORM_VALUES: SpeciesFormValues = {
   category: null,
   vernacularName: '',
   scientificName: '',
+  scientificNameID: '',
+  kingdom: null,
+  phylum: '',
+  class: '',
   order: '',
   family: '',
   genus: '',
+  specificEpithet: '',
+  infraspecificEpithet: '',
   diet: '',
   wetlandRole: '',
   conservationStatus: null,
@@ -41,7 +47,7 @@ export function SpeciesCreateScreen() {
   const [partial, setPartial] = useState<CreateSpeciesResult | null>(null);
 
   if (partial) {
-    const { id } = partial.species;
+    const { taxonID } = partial.species;
     return (
       <ThemedView style={styles.flex}>
         <EmptyState
@@ -49,7 +55,9 @@ export function SpeciesCreateScreen() {
           title={SPECIES_MESSAGES.photosPartiallySaved(partial.pendingPhotos.length)}>
           <Button
             label={SPECIES_LABELS.editButton}
-            onPress={() => router.replace({ pathname: '/species/[id]/edit', params: { id } })}
+            onPress={() =>
+              router.replace({ pathname: '/species/[taxonID]/edit', params: { taxonID } })
+            }
           />
           <Button
             label={SPECIES_LABELS.backToList}

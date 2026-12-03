@@ -20,7 +20,7 @@ export function toStationFormValues(station: Station): StationFormValues {
     latitude: String(station.location.latitude),
     longitude: String(station.location.longitude),
     photo: null,
-    speciesIds: station.species.map((species) => species.id),
+    speciesIds: station.species.map((species) => species.taxonID),
   };
 }
 

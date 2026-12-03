@@ -36,7 +36,7 @@ function Wrapper({ role, children }: { role: Role; children: ReactNode }) {
 }
 
 async function renderExport(role: Role = 'admin') {
-  return render(<SpeciesQrExport id={ID} name="Azulejo QA A" />, {
+  return render(<SpeciesQrExport taxonID={ID} name="Azulejo QA A" />, {
     wrapper: (props) => <Wrapper role={role} {...props} />,
   });
 }

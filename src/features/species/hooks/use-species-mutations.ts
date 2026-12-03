@@ -56,10 +56,11 @@ export type UpdateSpeciesVariables = {
  * HU-8: edita la ficha; invalida el detalle y los listados. También al fallar, porque los pasos previos
  * (texto, fotos quitadas o agregadas) pudieron quedar guardados.
  */
-export function useUpdateSpecies(id: string) {
+export function useUpdateSpecies(taxonID: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ input, progress }: UpdateSpeciesVariables) => updateSpecies(id, input, progress),
+    mutationFn: ({ input, progress }: UpdateSpeciesVariables) =>
+      updateSpecies(taxonID, input, progress),
     onError: (error, { input }) => logSaveFailure('editar', error, input),
     onSettled: () => queryClient.invalidateQueries({ queryKey: speciesKeys.all }),
   });

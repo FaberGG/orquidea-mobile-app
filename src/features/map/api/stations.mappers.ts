@@ -15,8 +15,8 @@ export function toStation(dto: unknown): Station {
     thumbnailUrl: resolveMediaUrl(parsed.urlMiniatura) ?? photoUrl,
     location: { latitude: parsed.decimalLatitude, longitude: parsed.decimalLongitude },
     species: (parsed.fichas ?? []).map((species) => ({
-      id: species.id,
-      vernacularName: species.vernacularName,
+      taxonID: species.id,
+      vernacularName: species.vernacularName?.trim() || null,
       photoUrl: resolveMediaUrl(species.urlFoto),
       thumbnailUrl: resolveMediaUrl(species.urlMiniatura) ?? resolveMediaUrl(species.urlFoto),
     })),

@@ -6,6 +6,9 @@ import { toSpecies, toSpeciesFields, toSpeciesFormData, toSpeciesSync } from './
 
 const SPECIES_PATH = '/api/fichas-taxonomicas';
 
+/** Ruta de una ficha. La API llama `{id}` al `taxonID`. */
+const speciesPath = (taxonID: string) => `${SPECIES_PATH}/${encodeURIComponent(taxonID)}`;
+
 /**
  * HU-21: `GET /api/fichas-taxonomicas/sincronizacion?modificadoDesde=`. Público (sin token).
  *
@@ -21,25 +24,25 @@ export async function syncSpecies(modifiedSince?: string | null): Promise<Specie
   return toSpeciesSync(response);
 }
 
-/** HU-10 (detalle): `GET /api/fichas-taxonomicas/{id}`. `404` = la ficha no existe. */
+/**
+ * HU-10 (detalle): `GET /api/fichas-taxonomicas/{id}`, donde `{id}` es el `taxonID` de la ficha. `404` = la
+ * ficha no existe.
+ */
 export async function getSpecies(
-  id: string,
+  taxonID: string,
   options: { signal?: AbortSignal; timeoutMs?: number } = {},
 ): Promise<Species> {
-  const response = await apiClient.get<unknown>(
-    `/api/fichas-taxonomicas/${encodeURIComponent(id)}`,
-    {
-      authenticated: false,
-      signal: options.signal,
-      timeoutMs: options.timeoutMs,
-    },
-  );
+  const response = await apiClient.get<unknown>(speciesPath(taxonID), {
+    authenticated: false,
+    signal: options.signal,
+    timeoutMs: options.timeoutMs,
+  });
   return toSpecies(response);
 }
 
 /** HU-11: descarga el PNG original; el backend exige permisos administrativos. */
-export async function getSpeciesQr(id: string, signal?: AbortSignal): Promise<Uint8Array> {
-  const data = await apiClient.getBinary(`${SPECIES_PATH}/${encodeURIComponent(id)}/qr`, {
+export async function getSpeciesQr(taxonID: string, signal?: AbortSignal): Promise<Uint8Array> {
+  const data = await apiClient.getBinary(`${speciesPath(taxonID)}/qr`, {
     accept: 'image/png, application/json',
     signal,
   });
@@ -50,8 +53,6 @@ export async function getSpeciesQr(id: string, signal?: AbortSignal): Promise<Ui
   }
   return bytes;
 }
-
-const speciesPath = (id: string) => `${SPECIES_PATH}/${encodeURIComponent(id)}`;
 
 /** Resultado de crear: si alguna foto adicional no se subió, la ficha ya existe y quedan pendientes. */
 export type CreateSpeciesResult = {
@@ -84,7 +85,7 @@ export async function createSpecies(input: SpeciesInput): Promise<CreateSpeciesR
   );
   for (const [index, photo] of others.entries()) {
     try {
-      species = await addSpeciesPhoto(species.id, photo);
+      species = await addSpeciesPhoto(species.taxonID, photo);
     } catch {
       return { species, pendingPhotos: others.slice(index) };
     }
@@ -96,11 +97,11 @@ export async function createSpecies(input: SpeciesInput): Promise<CreateSpeciesR
  * HU-7 v2.0: `POST /api/fichas-taxonomicas/{id}/fotos` (`multipart/form-data`, campo `foto`), como en los
  * componentes del humedal. Agrega la foto al final y devuelve la ficha. `409` = ya tiene 10 fotos.
  */
-export async function addSpeciesPhoto(id: string, photo: SpeciesPhoto): Promise<Species> {
+export async function addSpeciesPhoto(taxonID: string, photo: SpeciesPhoto): Promise<Species> {
   return toSpecies(
     await uploadMultipart(
       'POST',
-      `${speciesPath(id)}/fotos`,
+      `${speciesPath(taxonID)}/fotos`,
       {},
       { uri: photo.uri, mimeType: photo.mimeType },
       'foto',
@@ -109,8 +110,8 @@ export async function addSpeciesPhoto(id: string, photo: SpeciesPhoto): Promise<
 }
 
 /** HU-7 v2.0: `DELETE /api/fichas-taxonomicas/{id}/fotos/{idFoto}`. `409` = es la única foto. */
-export async function deleteSpeciesPhoto(id: string, photoId: string): Promise<void> {
-  await apiClient.delete<unknown>(`${speciesPath(id)}/fotos/${encodeURIComponent(photoId)}`);
+export async function deleteSpeciesPhoto(taxonID: string, photoId: string): Promise<void> {
+  await apiClient.delete<unknown>(`${speciesPath(taxonID)}/fotos/${encodeURIComponent(photoId)}`);
 }
 
 export type SaveSpeciesProgress = {
@@ -128,12 +129,12 @@ export type SaveSpeciesProgress = {
  * reintentar. Al final se vuelve a leer la ficha para mostrar su estado real.
  */
 export async function updateSpecies(
-  id: string,
+  taxonID: string,
   input: SpeciesInput,
   progress: SaveSpeciesProgress = {},
 ): Promise<Species> {
   const updated = toSpecies(
-    await apiClient.put<unknown>(speciesPath(id), { formData: toSpeciesFormData(input) }),
+    await apiClient.put<unknown>(speciesPath(taxonID), { formData: toSpeciesFormData(input) }),
   );
 
   const removablePhotoIds = updated.photos
@@ -146,11 +147,11 @@ export async function updateSpecies(
   const photosToAdd = [...input.newPhotos];
 
   const removePhoto = async (photoId: string) => {
-    await deleteSpeciesPhoto(id, photoId);
+    await deleteSpeciesPhoto(taxonID, photoId);
     progress.onPhotoRemoved?.(photoId);
   };
   const addPhoto = async (photo: SpeciesPhoto) => {
-    await addSpeciesPhoto(id, photo);
+    await addSpeciesPhoto(taxonID, photo);
     progress.onPhotoAdded?.(photo);
   };
 
@@ -179,5 +180,5 @@ export async function updateSpecies(
   for (const photo of photosToAdd) {
     await addPhoto(photo);
   }
-  return getSpecies(id);
+  return getSpecies(taxonID);
 }

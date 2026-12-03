@@ -31,13 +31,19 @@ const SAFE_AREA_METRICS = {
 };
 
 const AZULEJO: Species = {
-  id: 'ave-1',
+  taxonID: 'ave-1',
   category: 'bird',
+  scientificNameID: null,
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   diet: 'Frutos y néctar',
   wetlandRole: 'Dispersor de semillas',
   conservationStatus: 'LC',
@@ -67,12 +73,9 @@ const SAVED_PHOTOS = [
   { id: 'f2', url: 'http://localhost:9000/f2.jpg' },
 ];
 
+/** Solo los obligatorios del modelo Taxon: el nombre común y la jerarquía son opcionales. */
 async function fillRequiredFields() {
-  await fireEvent.changeText(screen.getByLabelText('Nombre común'), 'Martín pescador');
   await fireEvent.changeText(screen.getByLabelText('Nombre científico'), 'Ceryle torquata');
-  await fireEvent.changeText(screen.getByLabelText('Orden'), 'Coraciiformes');
-  await fireEvent.changeText(screen.getByLabelText('Familia'), 'Alcedinidae');
-  await fireEvent.changeText(screen.getByLabelText('Género'), 'Ceryle');
   await fireEvent.changeText(screen.getByLabelText('Alimentación'), 'Peces');
   await fireEvent.changeText(screen.getByLabelText('Rol en el humedal'), 'Controlador de peces');
   await fireEvent.press(screen.getByRole('tab', { name: 'Aves' }));
@@ -104,7 +107,7 @@ describe('SpeciesEditScreen (HU-8)', () => {
   it('carga la ficha en el formulario y guarda los cambios', async () => {
     jest.mocked(getSpecies).mockResolvedValue(AZULEJO);
     jest.mocked(updateSpecies).mockResolvedValue(AZULEJO);
-    await render(<SpeciesEditScreen id="ave-1" />, {
+    await render(<SpeciesEditScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role="admin" {...props} />,
     });
 
@@ -112,6 +115,9 @@ describe('SpeciesEditScreen (HU-8)', () => {
       timeout: 5000,
     });
     expect(screen.getByLabelText('Nombre científico').props.value).toBe('Thraupis episcopus');
+    expect(screen.getByLabelText('Filo o división').props.value).toBe('Chordata');
+    expect(screen.getByLabelText('Epíteto específico').props.value).toBe('episcopus');
+    expect(screen.getByRole('radio', { name: 'Animalia' })).toBeSelected();
 
     await fireEvent.press(screen.getByText('Guardar cambios'));
 
@@ -134,7 +140,7 @@ describe('SpeciesEditScreen (HU-8)', () => {
   it('ofrece las siete categorías y guarda una de las nuevas (v2.0)', async () => {
     jest.mocked(getSpecies).mockResolvedValue(AZULEJO);
     jest.mocked(updateSpecies).mockResolvedValue(AZULEJO);
-    await render(<SpeciesEditScreen id="ave-1" />, {
+    await render(<SpeciesEditScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role="admin" {...props} />,
     });
     await waitFor(() => expect(screen.getByLabelText('Nombre común').props.value).toBe('Azulejo'), {
@@ -176,7 +182,7 @@ describe('SpeciesEditScreen (HU-8)', () => {
         serverMessage: 'Ya existe una ficha con ese nombre científico.',
       }),
     );
-    await render(<SpeciesEditScreen id="ave-1" />, {
+    await render(<SpeciesEditScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role="admin" {...props} />,
     });
     await waitFor(() => expect(screen.getByLabelText('Nombre común').props.value).toBe('Azulejo'), {
@@ -246,6 +252,76 @@ describe('SpeciesCreateScreen (HU-7)', () => {
     expect(createSpecies).not.toHaveBeenCalled();
   });
 
+  it('crea la ficha solo con los campos obligatorios (modelo Taxon)', async () => {
+    jest.mocked(createSpecies).mockResolvedValue({ species: AZULEJO, pendingPhotos: [] });
+    await render(<SpeciesCreateScreen />, {
+      wrapper: (props) => <Providers role="admin" {...props} />,
+    });
+    await fillRequiredFields();
+    pickAssets(asset('uno'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Subir fotografías' }));
+    await screen.findByText('1/10');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Crear ficha' }));
+
+    await waitFor(() =>
+      expect(createSpecies).toHaveBeenCalledWith(
+        expect.objectContaining({
+          scientificName: 'Ceryle torquata',
+          vernacularName: '',
+          scientificNameID: '',
+          kingdom: null,
+          phylum: '',
+          order: '',
+          specificEpithet: '',
+        }),
+      ),
+    );
+  });
+
+  it('envía la clasificación taxonómica y el identificador global', async () => {
+    jest.mocked(createSpecies).mockResolvedValue({ species: AZULEJO, pendingPhotos: [] });
+    await render(<SpeciesCreateScreen />, {
+      wrapper: (props) => <Providers role="admin" {...props} />,
+    });
+    await fillRequiredFields();
+    await fireEvent.changeText(screen.getByLabelText('Nombre común'), 'Martín pescador');
+    await fireEvent.changeText(
+      screen.getByLabelText('Identificador global'),
+      'https://www.gbif.org/species/1',
+    );
+    await fireEvent.press(screen.getByRole('radio', { name: 'Animalia' }));
+    await fireEvent.changeText(screen.getByLabelText('Filo o división'), 'Chordata');
+    await fireEvent.changeText(screen.getByLabelText('Clase'), 'Aves');
+    await fireEvent.changeText(screen.getByLabelText('Orden'), 'Coraciiformes');
+    await fireEvent.changeText(screen.getByLabelText('Familia'), 'Alcedinidae');
+    await fireEvent.changeText(screen.getByLabelText('Género'), 'Ceryle');
+    await fireEvent.changeText(screen.getByLabelText('Epíteto específico'), 'torquata');
+    await fireEvent.changeText(screen.getByLabelText('Epíteto infraespecífico'), 'stellata');
+    pickAssets(asset('uno'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Subir fotografías' }));
+    await screen.findByText('1/10');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Crear ficha' }));
+
+    await waitFor(() =>
+      expect(createSpecies).toHaveBeenCalledWith(
+        expect.objectContaining({
+          vernacularName: 'Martín pescador',
+          scientificNameID: 'https://www.gbif.org/species/1',
+          kingdom: 'ANIMALIA',
+          phylum: 'Chordata',
+          class: 'Aves',
+          order: 'Coraciiformes',
+          family: 'Alcedinidae',
+          genus: 'Ceryle',
+          specificEpithet: 'torquata',
+          infraspecificEpithet: 'stellata',
+        }),
+      ),
+    );
+  });
+
   it('sube varias fotos y la primera queda como principal (CA4 v2.0)', async () => {
     jest.mocked(createSpecies).mockResolvedValue({ species: AZULEJO, pendingPhotos: [] });
     await render(<SpeciesCreateScreen />, {
@@ -306,8 +382,8 @@ describe('SpeciesCreateScreen (HU-7)', () => {
     expect(await screen.findByText(SPECIES_MESSAGES.photosPartiallySaved(1))).toBeTruthy();
     await fireEvent.press(screen.getByText('Editar ficha'));
     expect(router.replace).toHaveBeenCalledWith({
-      pathname: '/species/[id]/edit',
-      params: { id: 'ave-1' },
+      pathname: '/species/[taxonID]/edit',
+      params: { taxonID: 'ave-1' },
     });
   });
 });
@@ -320,7 +396,7 @@ describe('SpeciesEditScreen (HU-8 con varias fotos)', () => {
       photos: SAVED_PHOTOS,
     });
     jest.mocked(updateSpecies).mockResolvedValue(AZULEJO);
-    await render(<SpeciesEditScreen id="ave-1" />, {
+    await render(<SpeciesEditScreen taxonID="ave-1" />, {
       wrapper: (props) => <Providers role="admin" {...props} />,
     });
     expect(await screen.findByText('2/10', {}, { timeout: 5000 })).toBeTruthy();

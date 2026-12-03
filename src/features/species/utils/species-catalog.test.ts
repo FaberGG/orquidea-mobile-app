@@ -6,13 +6,19 @@ import {
 } from './species-catalog';
 
 const BASE: Species = {
-  id: 'ave-1',
+  taxonID: 'ave-1',
   category: 'bird',
+  scientificNameID: null,
+  scientificName: 'Thraupis episcopus',
+  vernacularName: 'Azulejo',
+  kingdom: 'ANIMALIA',
+  phylum: 'Chordata',
+  class: 'Aves',
   order: 'Passeriformes',
   family: 'Thraupidae',
   genus: 'Thraupis',
-  scientificName: 'Thraupis episcopus',
-  vernacularName: 'Azulejo',
+  specificEpithet: 'episcopus',
+  infraspecificEpithet: null,
   diet: null,
   wetlandRole: null,
   conservationStatus: 'LC',
@@ -24,7 +30,7 @@ const BASE: Species = {
   ],
 };
 
-const SIN_FOTOS = { ...BASE, id: 'planta-1', photoUrl: null, thumbnailUrl: null, photos: [] };
+const SIN_FOTOS = { ...BASE, taxonID: 'planta-1', photoUrl: null, thumbnailUrl: null, photos: [] };
 
 const onDisk = (...urls: string[]) => {
   const saved = new Set(urls);

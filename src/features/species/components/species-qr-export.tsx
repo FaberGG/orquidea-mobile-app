@@ -11,20 +11,20 @@ import { Can } from '@/permissions';
 import { SPECIES_QR_EXPORT_LABELS } from '../constants';
 import { useSpeciesQr } from '../hooks/use-species-qr';
 
-type SpeciesQrExportProps = { id: string; name: string };
+type SpeciesQrExportProps = { taxonID: string; name: string };
 
 /** La consulta autenticada no se inicia hasta la acción explícita de una persona autorizada. */
 export function SpeciesQrExport(props: SpeciesQrExportProps) {
   return (
     <Can permission="species:download-qr">
-      <QrExportContent key={props.id} {...props} />
+      <QrExportContent key={props.taxonID} {...props} />
     </Can>
   );
 }
 
-function QrExportContent({ id, name }: SpeciesQrExportProps) {
+function QrExportContent({ taxonID, name }: SpeciesQrExportProps) {
   const theme = useTheme();
-  const { uri, isPreparing, isSharing, errorMessage, prepare, share } = useSpeciesQr(id);
+  const { uri, isPreparing, isSharing, errorMessage, prepare, share } = useSpeciesQr(taxonID);
 
   return (
     <View style={[styles.panel, { borderColor: theme.border }]}>

@@ -123,7 +123,7 @@ No se introduce un store global (Redux/Zustand) salvo necesidad demostrada y ADR
 
 La estructura anticipa las épicas futuras sin implementarlas:
 
-- **HE-04 (QR)** → `features/qr/` + ruta que resuelve un código a `species/[id]`.
+- **HE-04 (QR)** → `features/qr/` + ruta que resuelve un código a `species/[taxonID]`.
 - **HE-05 (mapa)** → `features/map/`.
 - **HE-06 (contenido)** → `features/content/`.
 - **HE-07 (avistamientos)** → `features/sightings/`.
