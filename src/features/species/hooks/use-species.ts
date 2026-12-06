@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { getSpecies } from '../api';
 import { type CategoryFilter, speciesKeys } from '../constants';
 import { type SpeciesCatalog } from '../types';
-import { getLegacySpeciesCatalog, speciesCatalogQueryOptions } from './species-offline';
+import { speciesCatalogQueryOptions } from './species-offline';
 import { filterSpeciesByCategory } from '../utils/species-catalog';
 
 /**
@@ -22,14 +22,13 @@ export function useSpeciesList(category: CategoryFilter) {
   return useQuery({
     ...speciesCatalogQueryOptions(queryClient),
     select,
-    placeholderData: () => getLegacySpeciesCatalog(queryClient),
   });
 }
 
 /** HU-10: detalle de una ficha. Sin conexión usa la copia guardada (HU-21). */
-export function useSpecies(id: string) {
+export function useSpecies(taxonID: string) {
   return useQuery({
-    queryKey: speciesKeys.detail(id),
-    queryFn: ({ signal }) => getSpecies(id, { signal }),
+    queryKey: speciesKeys.detail(taxonID),
+    queryFn: ({ signal }) => getSpecies(taxonID, { signal }),
   });
 }

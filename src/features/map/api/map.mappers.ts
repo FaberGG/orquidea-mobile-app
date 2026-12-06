@@ -35,8 +35,8 @@ export function toTrailMap(response: unknown): TrailMap {
         longitude: station.decimalLongitude,
       },
       species: station.fichas.map((taxon) => ({
-        id: taxon.id,
-        commonName: taxon.vernacularName,
+        taxonID: taxon.id,
+        commonName: taxon.vernacularName?.trim() || null,
         photoUrl: resolveMediaUrl(taxon.urlFoto),
       })),
     })),

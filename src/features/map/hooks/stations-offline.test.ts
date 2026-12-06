@@ -15,12 +15,12 @@ const MIRADOR: Station = {
   location: { latitude: 2.4598, longitude: -76.6115 },
   species: [
     {
-      id: 'ave-1',
+      taxonID: 'ave-1',
       vernacularName: 'Garza real',
       photoUrl: 'https://r2.example/fichas/ave-1.jpg',
       thumbnailUrl: 'https://r2.example/fichas/miniaturas/ave-1.jpg',
     },
-    { id: 'ave-2', vernacularName: 'Pato', photoUrl: null, thumbnailUrl: null },
+    { taxonID: 'ave-2', vernacularName: 'Pato', photoUrl: null, thumbnailUrl: null },
   ],
 };
 

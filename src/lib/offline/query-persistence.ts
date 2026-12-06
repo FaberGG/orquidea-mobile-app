@@ -9,9 +9,12 @@ export const OFFLINE_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * Versión del formato persistido. Cambiarla descarta la caché guardada en los dispositivos: subirla cuando un
- * modelo persistido cambie de forma incompatible (p. ej. el modelo Darwin Core de SCRUM-61/62).
+ * modelo persistido cambie de forma incompatible.
+ *
+ * - v2: modelo Taxon de las fichas (`id` → `taxonID`, jerarquía taxonómica y nombre común opcional). La
+ *   sincronización por cambios no traería de nuevo las fichas sin modificar, así que la copia se descarga entera.
  */
-export const OFFLINE_CACHE_BUSTER = 'orquidea-offline-v1';
+export const OFFLINE_CACHE_BUSTER = 'orquidea-offline-v2';
 
 const QUERY_CACHE_KEY = 'orquidea.query-cache';
 

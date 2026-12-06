@@ -1,4 +1,4 @@
-import { type CONSERVATION_CODES } from '../constants';
+import { type CONSERVATION_CODES, type SPECIES_KINGDOM_CODES } from '../constants';
 import { type SpeciesPhoto } from '../schemas/species-form.schema';
 
 /**
@@ -11,6 +11,9 @@ export type SpeciesCategory =
 /** Códigos UICN que acepta la API. Todos están modelados; ver `CONSERVATION_STATUSES`. */
 export type ConservationStatus = (typeof CONSERVATION_CODES)[number];
 
+/** Reino (DwC `kingdom`) con los valores de la API; ver `SPECIES_KINGDOM_LABELS`. */
+export type SpeciesKingdom = (typeof SPECIES_KINGDOM_CODES)[number];
+
 /**
  * Foto guardada de una ficha. `id` es `null` cuando la API todavía no envía `fotos` (solo `urlFoto`): esa
  * foto no se puede quitar por separado.
@@ -20,15 +23,30 @@ export type SpeciesPhotoItem = {
   url: string;
 };
 
-/** Ficha taxonómica tal como la usa la app (campos en inglés Darwin Core, el resto traducido). */
+/**
+ * Ficha taxonómica tal como la usa la app (modelo Taxon: campos en inglés Darwin Core, el resto traducido).
+ * Solo `scientificName` es obligatorio entre los nombres: el común y la jerarquía pueden faltar (`null`).
+ */
 export type Species = {
-  id: string;
+  /** Identificador de la ficha (DwC `taxonID`). La API lo envía como `id` y lo usa en sus rutas. */
+  taxonID: string;
   category: SpeciesCategory;
+  /** Identificador global en un catálogo como GBIF o Catalogue of Life (DwC `scientificNameID`). */
+  scientificNameID: string | null;
+  scientificName: string;
+  /** Nombre común; `null` si no se registró (mostrar el científico, ver `getSpeciesDisplayName`). */
+  vernacularName: string | null;
+  // Jerarquía taxonómica, de reino a epíteto infraespecífico.
+  kingdom: SpeciesKingdom | null;
+  /** Filo (animales) o división (plantas y hongos). */
+  phylum: string | null;
+  class: string | null;
   order: string | null;
   family: string | null;
   genus: string | null;
-  scientificName: string;
-  vernacularName: string;
+  specificEpithet: string | null;
+  /** Subespecie o variedad; `null` si no aplica. */
+  infraspecificEpithet: string | null;
   diet: string | null;
   /** Texto libre: la API aún no clasifica el rol en el humedal (se muestra solo como texto). */
   wetlandRole: string | null;
@@ -44,14 +62,23 @@ export type Species = {
   photos: SpeciesPhotoItem[];
 };
 
-/** Datos que se envían a la API para crear o editar una ficha (`TaxonRequest`, multipart). */
+/**
+ * Datos que se envían a la API para crear o editar una ficha (`TaxonRequest`, multipart). Los textos
+ * opcionales vacíos no se envían (al editar, eso los deja sin valor).
+ */
 export type SpeciesInput = {
   category: SpeciesCategory;
-  vernacularName: string;
+  scientificNameID: string;
   scientificName: string;
+  vernacularName: string;
+  kingdom: SpeciesKingdom | null;
+  phylum: string;
+  class: string;
   order: string;
   family: string;
   genus: string;
+  specificEpithet: string;
+  infraspecificEpithet: string;
   diet: string;
   wetlandRole: string;
   conservationStatus: ConservationStatus;
@@ -70,7 +97,7 @@ export type SpeciesSync = {
   /** Fichas creadas o modificadas (todas si `complete`). Puede repetir fichas ya recibidas. */
   species: Species[];
   /** Fichas eliminadas desde el cursor anterior. */
-  deletedIds: string[];
+  deletedTaxonIDs: string[];
 };
 
 /**
@@ -78,7 +105,7 @@ export type SpeciesSync = {
  * copia se pierde, también se pierde el cursor y la siguiente sincronización vuelve a ser completa.
  */
 export type SpeciesCatalog = {
-  /** `null` si la copia no salió de una sincronización (p. ej. migrada del formato anterior). */
+  /** `null` si la copia no salió de una sincronización. */
   syncedAt: string | null;
   /** Ordenadas por nombre común como la API (sin distinguir mayúsculas ni tildes). */
   species: Species[];

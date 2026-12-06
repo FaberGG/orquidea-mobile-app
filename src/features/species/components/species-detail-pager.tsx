@@ -5,10 +5,10 @@ import { SpeciesDetailScreen } from './species-detail-screen';
 import { SpeciesPagerContext } from './species-pager-context';
 
 export type SpeciesDetailPagerProps = {
-  /** Fichas entre las que se desliza, en el orden en que se mostraban en la lista de origen. */
-  ids: string[];
-  /** Ficha con la que abre. */
-  initialId: string;
+  /** `taxonID` de las fichas entre las que se desliza, en el orden en que se mostraban en la lista de origen. */
+  taxonIDs: string[];
+  /** `taxonID` de la ficha con la que abre. */
+  initialTaxonID: string;
   source?: string;
 };
 
@@ -18,9 +18,9 @@ export type SpeciesDetailPagerProps = {
  * deslizamiento: el del paginador se apaga mientras el dedo está sobre la foto, así que para cambiar de ficha
  * se desliza en el resto de la pantalla.
  */
-export function SpeciesDetailPager({ ids, initialId, source }: SpeciesDetailPagerProps) {
+export function SpeciesDetailPager({ taxonIDs, initialTaxonID, source }: SpeciesDetailPagerProps) {
   const { width } = useWindowDimensions();
-  const initialIndex = Math.max(0, ids.indexOf(initialId));
+  const initialIndex = Math.max(0, taxonIDs.indexOf(initialTaxonID));
   const listRef = useRef<FlatList<string>>(null);
   const [swipeEnabled, setSwipeEnabled] = useState(true);
   const pager = useMemo(
@@ -42,8 +42,8 @@ export function SpeciesDetailPager({ ids, initialId, source }: SpeciesDetailPage
         horizontal
         pagingEnabled
         scrollEnabled={swipeEnabled}
-        data={ids}
-        keyExtractor={(id) => id}
+        data={taxonIDs}
+        keyExtractor={(taxonID) => taxonID}
         initialScrollIndex={initialIndex}
         getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         initialNumToRender={1}
@@ -51,7 +51,7 @@ export function SpeciesDetailPager({ ids, initialId, source }: SpeciesDetailPage
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
           <View style={{ width }}>
-            <SpeciesDetailScreen id={item} source={source} />
+            <SpeciesDetailScreen taxonID={item} source={source} />
           </View>
         )}
       />

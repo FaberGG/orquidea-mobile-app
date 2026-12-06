@@ -23,7 +23,7 @@ Para explorarlo de forma visual: abrirlo en <https://editor.swagger.io> o usar l
 | Duración del token | `expiraEnSegundos` en la respuesta del login (ejemplo: 28800 s = 8 h) |
 | Renovación de token | **No existe.** Al vencer, la API responde `401` y la app cierra la sesión |
 | Cierre de sesión | **No existe endpoint.** Se cierra la sesión borrando el token del dispositivo |
-| Idioma de los campos | Español, salvo los campos taxonómicos Darwin Core (`order`, `family`, `genus`, `scientificName`, `vernacularName`) |
+| Idioma de los campos | Español, salvo los campos taxonómicos Darwin Core (`scientificNameID`, `scientificName`, `vernacularName`, `kingdom`, `phylum`, `class`, `order`, `family`, `genus`, `specificEpithet`, `infraspecificEpithet`) |
 
 ## 2. Endpoints por historia (Sprint 1)
 
@@ -62,7 +62,8 @@ Los DTO se traducen a modelos de la app en la carpeta `api/` de cada feature
 | `categoria: AVE` / `PLANTA` / `INSECTO` / `MAMIFERO` / `REPTIL` / `ANFIBIO` / `HONGO` (v2.0, SCRUM-49) | `SpeciesCategory`: `bird` / `plant` / `insect` / `mammal` / `reptile` / `amphibian` / `fungus` |
 | `estadoConservacion: EX, EW, CR, EN, VU, NT, LC, DD, NE` (UICN) | `ConservationStatus` con los mismos códigos; etiquetas en español en la UI |
 | `nombre`, `apellido`, `correo`, `contrasena` | `firstName`, `lastName`, `email`, `password` |
-| `order`, `family`, `genus`, `scientificName`, `vernacularName` | Mismo nombre |
+| Ficha: `id` | `taxonID` (modelo Taxon) |
+| `scientificNameID`, `scientificName`, `vernacularName`, `kingdom`, `phylum`, `class`, `order`, `family`, `genus`, `specificEpithet`, `infraspecificEpithet` | Mismo nombre (solo `scientificName` es obligatorio) |
 | `alimentacion`, `rolEnHumedal`, `urlFoto`, `habilitado` | `diet`, `wetlandRole`, `photoUrl`, `isEnabled` |
 | `occurrenceRemarks`, `recordedBy`, `kingdom` (`ANIMALIA`…`DESCONOCIDO`), `estado` (`PENDIENTE`…) | `remarks`, `author`, `Kingdom` (`animalia`…`unknown`), `SightingStatus` (`pending`…) |
 

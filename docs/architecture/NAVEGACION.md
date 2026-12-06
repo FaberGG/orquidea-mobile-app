@@ -20,7 +20,7 @@ src/app/
 │       ├── account.tsx             /account     Usuario: visitante → iniciar sesión · con sesión → datos, rol y cerrar sesión (HU-3)
 │
 ├── species/
-│   └── [id].tsx                    /species/:id Detalle de ficha (todos) + acciones admin vía <Can> (HU-8, HU-9)
+│   └── [taxonID].tsx               /species/:taxonID Detalle de ficha (todos) + acciones admin vía <Can> (HU-8, HU-9)
 │
 ├── sightings/
 │   ├── new.tsx                     /sightings/new    HU-18 · guard: can('sightings:create') → usuario registrado, admin y superadmin
@@ -41,7 +41,7 @@ src/app/
     ├── _layout.tsx                 Stack; anida guard de superadmin para admins/
     ├── species/
     │   ├── new.tsx                 /species/new         HU-7
-    │   └── [id]/edit.tsx           /species/:id/edit    HU-8
+    │   └── [taxonID]/edit.tsx      /species/:taxonID/edit    HU-8
     ├── announcements/
     │   ├── new.tsx                 /announcements/new        HU-16 (announcements:publish), botón "+" de Anuncios
     │   └── [id]/edit.tsx           /announcements/:id/edit   SCRUM-71 (announcements:manage), botón EDITAR de cada anuncio
@@ -52,7 +52,7 @@ src/app/
 ```
 
 > Los grupos `( )` no agregan segmentos a la URL. Expo Router prioriza rutas estáticas
-> (`/species/new`) sobre dinámicas (`/species/[id]`), por lo que no colisionan.
+> (`/species/new`) sobre dinámicas (`/species/[taxonID]`), por lo que no colisionan.
 
 ### Barra inferior y menú lateral
 
@@ -78,7 +78,7 @@ Los destinos del menú marcados *Próximamente* se enlazan cuando exista su ruta
 <Stack>
   <Stack.Screen name="(drawer)" />
   <Stack.Screen name="qr" />
-  <Stack.Screen name="species/[id]" />
+  <Stack.Screen name="species/[taxonID]" />
 
   <Stack.Protected guard={!isAuthenticated}>
     <Stack.Screen name="(auth)" />
@@ -103,7 +103,7 @@ permanece visible para evitar parpadeos entre estados de visitante y logueado.
 | Contraseña restablecida (HU-1.1) | Redirige a `/login` |
 | Token vencido (`401` en una petición autenticada) | Se borra el token y la sesión pasa a visitante; los guards redirigen |
 | Cerrar sesión (HU-3) | Se limpia sesión y caché; se va a `/` como visitante |
-| Abrir escáner desde Inicio o el menú (HU-11) | Navega a `/qr` sin iniciar sesión; al validar un código consulta y abre `/species/:id` |
+| Abrir escáner desde Inicio o el menú (HU-11) | Navega a `/qr` sin iniciar sesión; al validar un código consulta y abre `/species/:taxonID` |
 | Cerrar escáner sin ficha | Vuelve a la pantalla anterior; si se abrió como ruta inicial, vuelve a `/` |
 | Visitante abre `/species/new` por deep link | El guard lo impide y redirige a la ruta disponible |
 | Visitante toca el botón de reportar en Comunidad | Aviso de que debe iniciar sesión → `/login` |

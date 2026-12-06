@@ -13,13 +13,22 @@ export const SPECIES_LABELS = {
   offlineUnavailable:
     'Esta información no está disponible sin conexión. Conéctate a internet para descargarla.',
   retry: 'REINTENTAR',
-  sectionTaxonomy: 'Taxonomía',
+  sectionTaxonomy: 'Clasificación taxonómica',
   sectionDiet: 'Alimentación',
   sectionWetlandRole: 'Rol en el humedal',
+  rowKingdom: 'Reino',
+  rowPhylum: 'Filo',
+  /** Plantas y hongos usan "división" en lugar de "filo" (códigos de nomenclatura botánica). */
+  rowDivision: 'División',
+  rowClass: 'Clase',
   rowOrder: 'Orden',
   rowFamily: 'Familia',
   rowGenus: 'Género',
-  rowSpecies: 'Especie',
+  rowSpecificEpithet: 'Epíteto específico',
+  rowInfraspecificEpithet: 'Epíteto infraespecífico',
+  rowScientificName: 'Nombre científico',
+  rowScientificNameID: 'Identificador global',
+  openScientificNameID: 'Abrir el identificador global de la especie',
   conservationLabel: 'Estado de conservación',
   editButton: 'Editar ficha',
   back: 'Volver',
@@ -91,8 +100,8 @@ export const SPECIES_QR_EXPORT_LABELS = {
   shareUnavailable: 'Este dispositivo no permite compartir archivos desde la aplicación.',
 } as const;
 export const speciesQrKeys = {
-  resolve: (sessionId: string, attempt: number, speciesId: string) =>
-    ['qr', 'resolve', sessionId, attempt, speciesId] as const,
+  resolve: (sessionId: string, attempt: number, taxonID: string) =>
+    ['qr', 'resolve', sessionId, attempt, taxonID] as const,
 };
 
 /** Valores de `categoria` en la API (`TaxonRequest`, `TaxonDto` y `?categoria=`). */
@@ -140,6 +149,16 @@ export const SPECIES_CATEGORY_LABELS: Record<SpeciesCategory, string> = {
   fungus: 'Hongo',
 };
 
+/** Valores de `kingdom` en la API (`TaxonRequest` y `TaxonDto`, opcional). */
+export const SPECIES_KINGDOM_CODES = ['ANIMALIA', 'PLANTAE', 'FUNGI'] as const;
+
+/** Nombre del reino tal como se escribe en taxonomía (latín, con mayúscula inicial). */
+export const SPECIES_KINGDOM_LABELS: Record<(typeof SPECIES_KINGDOM_CODES)[number], string> = {
+  ANIMALIA: 'Animalia',
+  PLANTAE: 'Plantae',
+  FUNGI: 'Fungi',
+};
+
 /** Códigos de la API, en el orden de la escala UICN (de más a menos amenazada). */
 export const CONSERVATION_CODES = ['EX', 'EW', 'CR', 'EN', 'VU', 'NT', 'LC', 'DD', 'NE'] as const;
 
@@ -173,14 +192,8 @@ export const speciesKeys = {
   all: ['species'] as const,
   /** HU-21: copia local de todas las fichas con su cursor de sincronización (`SpeciesCatalog`). */
   catalog: () => [...speciesKeys.all, 'catalog'] as const,
-  detail: (id: string) => [...speciesKeys.all, 'detail', id] as const,
+  detail: (taxonID: string) => [...speciesKeys.all, 'detail', taxonID] as const,
 };
-
-/**
- * Clave del listado completo antes de la sincronización por cambios (guardaba `Species[]`). Solo se lee para
- * no perder la copia offline al actualizar la app sin conexión; se borra tras la primera sincronización.
- */
-export const LEGACY_SPECIES_LIST_KEY = [...speciesKeys.all, 'list', 'all'] as const;
 
 /** Categorías que se pueden elegir al crear o editar (todas las de la API). */
 export const SPECIES_FORM_CATEGORIES = [
@@ -253,7 +266,8 @@ export const SPECIES_FORM_LABELS = {
   photoNumber: (position: number) => `Foto ${position}`,
   photoRemove: (position: number) => `Quitar foto ${position}`,
   identificationSection: 'Identificación',
-  taxonomySection: 'Taxonomía',
+  taxonomySection: 'Clasificación taxonómica',
+  taxonomyHint: 'Opcional. Completa los rangos que conozcas, del reino al epíteto infraespecífico.',
   ecologySection: 'Ecología',
   conservationSection: 'Estado de conservación',
   conservationHint: 'Categorías UICN. Selecciona una opción.',
@@ -263,12 +277,23 @@ export const SPECIES_FORM_LABELS = {
   vernacularNamePlaceholder: 'Ej. Martín pescador',
   scientificName: 'Nombre científico',
   scientificNamePlaceholder: 'Ej. Ceryle torquata',
+  scientificNameID: 'Identificador global',
+  scientificNameIDPlaceholder: 'Ej. enlace de la especie en GBIF o Catalogue of Life',
+  kingdom: 'Reino',
+  phylum: 'Filo o división',
+  phylumPlaceholder: 'Ej. Chordata',
+  class: 'Clase',
+  classPlaceholder: 'Ej. Aves',
   order: 'Orden',
   orderPlaceholder: 'Ej. Coraciiformes',
   family: 'Familia',
   familyPlaceholder: 'Ej. Alcedinidae',
   genus: 'Género',
   genusPlaceholder: 'Ej. Ceryle',
+  specificEpithet: 'Epíteto específico',
+  specificEpithetPlaceholder: 'Ej. torquata',
+  infraspecificEpithet: 'Epíteto infraespecífico',
+  infraspecificEpithetPlaceholder: 'Ej. stellata (subespecie o variedad)',
   diet: 'Alimentación',
   dietPlaceholder: 'Ej. Peces, crustáceos, insectos acuáticos...',
   wetlandRole: 'Rol en el humedal',

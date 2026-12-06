@@ -56,21 +56,21 @@ export function StationDetailsCard({ station, onClose, onSpeciesPress }: Station
         <FlatList
           horizontal
           data={station.species}
-          keyExtractor={(species) => species.id}
+          keyExtractor={(species) => species.taxonID}
           showsHorizontalScrollIndicator={false}
           ItemSeparatorComponent={() => <View style={styles.speciesSeparator} />}
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={MAP_LABELS.species(item.commonName)}
-              onPress={() => onSpeciesPress(item.id)}
+              accessibilityLabel={MAP_LABELS.species(item.commonName ?? MAP_LABELS.unnamedSpecies)}
+              onPress={() => onSpeciesPress(item.taxonID)}
               style={({ pressed }) => [
                 styles.speciesButton,
                 { backgroundColor: theme.primarySoft },
                 pressed && styles.pressed,
               ]}>
               <ThemedText type="captionBold" themeColor="textLabel">
-                {item.commonName}
+                {item.commonName ?? MAP_LABELS.unnamedSpecies}
               </ThemedText>
             </Pressable>
           )}

@@ -14,7 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { isApiError } from '@/lib/api';
 import { Can } from '@/permissions';
 
-import { STATION_LABELS, STATION_MESSAGES } from '../constants';
+import { MAP_LABELS, STATION_LABELS, STATION_MESSAGES } from '../constants';
 import { getStationDeleteErrorMessage, useDeleteStation, useStation } from '../hooks';
 import { type Station } from '../types';
 import { DeleteStationDialog } from './delete-station-dialog';
@@ -142,16 +142,16 @@ function StationDetailContent({ station, insetTop }: { station: Station; insetTo
               <View style={styles.speciesList}>
                 {station.species.map((species) => (
                   <Pressable
-                    key={species.id}
+                    key={species.taxonID}
                     accessibilityRole="link"
-                    accessibilityLabel={species.vernacularName}
+                    accessibilityLabel={species.vernacularName ?? MAP_LABELS.unnamedSpecies}
                     onPress={() =>
                       router.push({
-                        pathname: '/species/[id]',
+                        pathname: '/species/[taxonID]',
                         // Desde la estación se desliza solo entre sus fichas, en este orden.
                         params: {
-                          id: species.id,
-                          ids: station.species.map((item) => item.id).join(','),
+                          taxonID: species.taxonID,
+                          taxonIDs: station.species.map((item) => item.taxonID).join(','),
                         },
                       })
                     }
@@ -172,7 +172,7 @@ function StationDetailContent({ station, insetTop }: { station: Station; insetTo
                       />
                     )}
                     <ThemedText type="smallBold" themeColor="textLabel" style={styles.flex}>
-                      {species.vernacularName}
+                      {species.vernacularName ?? MAP_LABELS.unnamedSpecies}
                     </ThemedText>
                     <Icon name="chevronRight" size={18} color="textMuted" />
                   </Pressable>

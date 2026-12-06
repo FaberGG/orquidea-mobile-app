@@ -20,9 +20,12 @@ import {
   CONSERVATION_STATUSES,
   SPECIES_FORM_CATEGORY_OPTIONS,
   SPECIES_FORM_LABELS,
+  SPECIES_KINGDOM_CODES,
+  SPECIES_KINGDOM_LABELS,
   SPECIES_MESSAGES,
 } from '../constants';
 import {
+  SPECIES_FIELD_MAX_LENGTH,
   SPECIES_PHOTO_LIMIT,
   speciesFormSchema,
   type SpeciesFormValues,
@@ -63,9 +66,15 @@ const FIELD_ORDER = [
   'category',
   'vernacularName',
   'scientificName',
+  'scientificNameID',
+  'kingdom',
+  'phylum',
+  'class',
   'order',
   'family',
   'genus',
+  'specificEpithet',
+  'infraspecificEpithet',
   'diet',
   'wetlandRole',
   'conservationStatus',
@@ -213,10 +222,58 @@ export function SpeciesForm({
           name="scientificName"
           label={SPECIES_FORM_LABELS.scientificName}
           placeholder={SPECIES_FORM_LABELS.scientificNamePlaceholder}
+          required
+        />
+        {/* Texto libre por ahora; más adelante podría llenarse buscando la especie en GBIF o Catalogue of Life. */}
+        <TextFieldController
+          control={control}
+          name="scientificNameID"
+          label={SPECIES_FORM_LABELS.scientificNameID}
+          placeholder={SPECIES_FORM_LABELS.scientificNameIDPlaceholder}
+          autoCapitalize="none"
+          keyboardType="url"
         />
       </FormSection>
 
       <FormSection title={SPECIES_FORM_LABELS.taxonomySection}>
+        <ThemedText type="captionBold" themeColor="textMuted">
+          {SPECIES_FORM_LABELS.taxonomyHint}
+        </ThemedText>
+        <Controller
+          control={control}
+          name="kingdom"
+          render={({ field: { value, onChange } }) => (
+            <View style={styles.group}>
+              <ThemedText type="label" themeColor="textLabel">
+                {SPECIES_FORM_LABELS.kingdom}
+              </ThemedText>
+              <View style={styles.chipRow}>
+                {SPECIES_KINGDOM_CODES.map((code) => (
+                  <ChipButton
+                    key={code}
+                    label={SPECIES_KINGDOM_LABELS[code]}
+                    selected={value === code}
+                    accessibilityRole="radio"
+                    // Es opcional: tocar el reino elegido lo quita.
+                    onPress={() => onChange(value === code ? null : code)}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
+        />
+        <TextFieldController
+          control={control}
+          name="phylum"
+          label={SPECIES_FORM_LABELS.phylum}
+          placeholder={SPECIES_FORM_LABELS.phylumPlaceholder}
+        />
+        <TextFieldController
+          control={control}
+          name="class"
+          label={SPECIES_FORM_LABELS.class}
+          placeholder={SPECIES_FORM_LABELS.classPlaceholder}
+        />
         <TextFieldController
           control={control}
           name="order"
@@ -235,6 +292,21 @@ export function SpeciesForm({
           label={SPECIES_FORM_LABELS.genus}
           placeholder={SPECIES_FORM_LABELS.genusPlaceholder}
         />
+        {/* Los epítetos se escriben en minúscula. */}
+        <TextFieldController
+          control={control}
+          name="specificEpithet"
+          label={SPECIES_FORM_LABELS.specificEpithet}
+          placeholder={SPECIES_FORM_LABELS.specificEpithetPlaceholder}
+          autoCapitalize="none"
+        />
+        <TextFieldController
+          control={control}
+          name="infraspecificEpithet"
+          label={SPECIES_FORM_LABELS.infraspecificEpithet}
+          placeholder={SPECIES_FORM_LABELS.infraspecificEpithetPlaceholder}
+          autoCapitalize="none"
+        />
       </FormSection>
 
       <FormSection title={SPECIES_FORM_LABELS.ecologySection}>
@@ -243,6 +315,7 @@ export function SpeciesForm({
           name="diet"
           label={SPECIES_FORM_LABELS.diet}
           placeholder={SPECIES_FORM_LABELS.dietPlaceholder}
+          required
           multiline
         />
         <TextFieldController
@@ -250,6 +323,7 @@ export function SpeciesForm({
           name="wetlandRole"
           label={SPECIES_FORM_LABELS.wetlandRole}
           placeholder={SPECIES_FORM_LABELS.wetlandRolePlaceholder}
+          required
           multiline
         />
       </FormSection>
@@ -292,11 +366,17 @@ function toSpeciesInput(
 ): SpeciesInput {
   return {
     category,
-    vernacularName: values.vernacularName,
+    scientificNameID: values.scientificNameID,
     scientificName: values.scientificName,
+    vernacularName: values.vernacularName,
+    kingdom: values.kingdom,
+    phylum: values.phylum,
+    class: values.class,
     order: values.order,
     family: values.family,
     genus: values.genus,
+    specificEpithet: values.specificEpithet,
+    infraspecificEpithet: values.infraspecificEpithet,
     diet: values.diet,
     wetlandRole: values.wetlandRole,
     conservationStatus,
@@ -381,10 +461,13 @@ function ConservationPicker({
 
 type TextFieldControllerProps = {
   control: Control<SpeciesFormValues>;
-  name: 'vernacularName' | 'scientificName' | 'order' | 'family' | 'genus' | 'diet' | 'wetlandRole';
+  name: keyof typeof SPECIES_FIELD_MAX_LENGTH;
   label: string;
   placeholder: string;
+  required?: boolean;
   multiline?: boolean;
+  autoCapitalize?: 'none' | 'sentences';
+  keyboardType?: 'default' | 'url';
 };
 
 function TextFieldController({
@@ -392,7 +475,10 @@ function TextFieldController({
   name,
   label,
   placeholder,
+  required = false,
   multiline,
+  autoCapitalize = 'sentences',
+  keyboardType = 'default',
 }: TextFieldControllerProps) {
   return (
     <Controller
@@ -406,9 +492,12 @@ function TextFieldController({
           onChangeText={onChange}
           onBlur={onBlur}
           hasError={invalid}
-          required
+          required={required}
           multiline={multiline}
-          autoCapitalize="sentences"
+          maxLength={SPECIES_FIELD_MAX_LENGTH[name]}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCapitalize !== 'none'}
+          keyboardType={keyboardType}
         />
       )}
     />

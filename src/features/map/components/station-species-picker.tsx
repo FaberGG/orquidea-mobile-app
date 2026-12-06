@@ -4,7 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spacing } from '@/constants/theme';
-import { useSpeciesList } from '@/features/species';
+import { getSpeciesDisplayName, useSpeciesList } from '@/features/species';
 import { useTheme } from '@/hooks/use-theme';
 
 import { STATION_LABELS, STATION_MESSAGES } from '../constants';
@@ -41,8 +41,8 @@ export function StationSpeciesPicker({ value, onChange }: StationSpeciesPickerPr
     );
   }
 
-  const toggle = (id: string, isChecked: boolean) =>
-    onChange(isChecked ? [...value, id] : value.filter((item) => item !== id));
+  const toggle = (taxonID: string, isChecked: boolean) =>
+    onChange(isChecked ? [...value, taxonID] : value.filter((item) => item !== taxonID));
 
   return (
     <View style={styles.group}>
@@ -51,16 +51,22 @@ export function StationSpeciesPicker({ value, onChange }: StationSpeciesPickerPr
       </ThemedText>
       {data.map((species) => (
         <Checkbox
-          key={species.id}
-          isChecked={value.includes(species.id)}
-          onChange={(isChecked) => toggle(species.id, isChecked)}
-          accessibilityLabel={species.vernacularName}>
-          <ThemedText type="small" themeColor="textLabel">
-            {species.vernacularName}
+          key={species.taxonID}
+          isChecked={value.includes(species.taxonID)}
+          onChange={(isChecked) => toggle(species.taxonID, isChecked)}
+          accessibilityLabel={getSpeciesDisplayName(species)}>
+          {/* Sin nombre común se muestra solo el científico, en cursiva. */}
+          <ThemedText
+            type="small"
+            themeColor="textLabel"
+            style={species.vernacularName === null && styles.italic}>
+            {getSpeciesDisplayName(species)}
           </ThemedText>
-          <ThemedText type="caption" themeColor="textMuted" style={styles.italic}>
-            {species.scientificName}
-          </ThemedText>
+          {species.vernacularName !== null && (
+            <ThemedText type="caption" themeColor="textMuted" style={styles.italic}>
+              {species.scientificName}
+            </ThemedText>
+          )}
         </Checkbox>
       ))}
     </View>

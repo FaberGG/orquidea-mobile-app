@@ -30,18 +30,21 @@ pueden descargarlo. La URL de la API y el token nunca forman parte del contenido
 | API (`TaxonDto`) | App (`Species`) |
 |---|---|
 | `categoria: AVE \| PLANTA \| INSECTO \| MAMIFERO \| REPTIL \| ANFIBIO \| HONGO` | `category: bird \| plant \| insect \| mammal \| reptile \| amphibian \| fungus` |
-| `order`, `family`, `genus`, `scientificName`, `vernacularName` | Mismo nombre |
+| `id` (también `{id}` en las rutas) | `taxonID` |
+| `scientificName` (obligatorio), `scientificNameID`, `vernacularName` | Mismo nombre; los opcionales son `null` si no se registraron |
+| `kingdom` (`ANIMALIA` \| `PLANTAE` \| `FUNGI`), `phylum`, `class`, `order`, `family`, `genus`, `specificEpithet`, `infraspecificEpithet` | Mismo nombre y valores; `null` si no se registraron |
 | `alimentacion`, `rolEnHumedal` | `diet`, `wetlandRole` |
 | `estadoConservacion` (UICN: `EX`…`NE`) | `conservationStatus` (mismos códigos) |
 | `urlFoto` / `fotos[0].url` | `photoUrl` (principal) |
 | `fotos[0].urlMiniatura` / `urlMiniatura` (480 px) | `thumbnailUrl` (listado; sin miniatura, la foto principal) |
-| `TaxonSyncResponse`: `fechaSincronizacion`, `completa`, `fichas`, `idsEliminados` | `SpeciesSync`: `syncedAt`, `complete`, `species`, `deletedIds` |
+| `TaxonSyncResponse`: `fechaSincronizacion`, `completa`, `fichas`, `idsEliminados` | `SpeciesSync`: `syncedAt`, `complete`, `species`, `deletedTaxonIDs` |
 | `fotos: [{ id, url }]` (v2.0) | `photos` (sin `fotos`: `[{ id: null, url: urlFoto }]`) |
 
 Contrato de varias fotos (inferido, SCRUM-47): [`docs/api/fichas-varias-fotos.md`](../../../../docs/api/fichas-varias-fotos.md).
 
-La API no envía **reino, filo y clase**: la sección de taxonomía del Figma muestra solo orden, familia,
-género y especie.
+**Modelo Taxon.** En `TaxonRequest` solo son obligatorios `categoria`, `scientificName`, `alimentacion`,
+`rolEnHumedal` y `estadoConservacion`. `toSpeciesFields` no envía los opcionales vacíos: como el `PUT` reemplaza
+todos los datos, al editar un campo opcional borrado queda sin valor.
 
 ## Errores
 

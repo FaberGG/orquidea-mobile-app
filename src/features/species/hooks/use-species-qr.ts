@@ -9,7 +9,7 @@ import { getSpeciesQr } from '../api';
 import { SPECIES_QR_EXPORT_LABELS } from '../constants';
 
 /** Solo conserva el PNG público en caché; nunca guarda la autorización en el archivo o la URI. */
-export function useSpeciesQr(id: string) {
+export function useSpeciesQr(taxonID: string) {
   const controllerRef = useRef<AbortController | null>(null);
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -19,10 +19,10 @@ export function useSpeciesQr(id: string) {
       controllerRef.current?.abort();
       const controller = new AbortController();
       controllerRef.current = controller;
-      const bytes = await getSpeciesQr(id, controller.signal);
+      const bytes = await getSpeciesQr(taxonID, controller.signal);
       if (controller.signal.aborted) throw new Error('Descarga cancelada.');
       // Una ruta por ficha evita acumular archivos en cada intento.
-      const file = new File(Paths.cache, `orquidea-ficha-${encodeURIComponent(id)}.png`);
+      const file = new File(Paths.cache, `orquidea-ficha-${encodeURIComponent(taxonID)}.png`);
       file.create({ overwrite: true });
       file.write(bytes);
       return file.uri;

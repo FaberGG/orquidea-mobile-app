@@ -4,8 +4,10 @@ import { type STATION_LIMITS } from '../constants';
 
 /** Ficha taxonómica asociada a una estación (resumen que envía la API). */
 export type StationSpecies = {
-  id: string;
-  vernacularName: string;
+  /** `taxonID` de la ficha (la API lo envía como `id`). */
+  taxonID: string;
+  /** Nombre común; `null` si la ficha no lo tiene (es opcional en el modelo Taxon). */
+  vernacularName: string | null;
   photoUrl: string | null;
   /**
    * Miniatura de la foto principal (o la foto si la API no la envía). Puede faltar en copias offline guardadas
