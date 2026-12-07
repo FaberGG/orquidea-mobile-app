@@ -4,7 +4,7 @@
 
 | Componente previsto | Uso |
 |---|---|
-| `Button` ✅ (`button.tsx`) | Variantes `primary`, `secondary` (con borde) y `link` implementadas (`danger` pendiente); estado `isLoading` y `disabled` |
+| `Button` ✅ (`button.tsx`) | Variantes `primary`, `secondary` (con borde), `danger` (rojo, acciones destructivas como eliminar la cuenta) y `link`; estado `isLoading` y `disabled` |
 | `TextField` ✅ (`text-field.tsx`) | Campo redondeado con etiqueta, ícono opcional (`icon`), borde de error (`hasError`) y variante de contraseña con ojo para mostrar/ocultar (`isPassword`) |
 | `ChipButton` ✅ (`chip-button.tsx`) | Chip redondeado, verde cuando está seleccionado; ícono opcional. Rol `tab` (filtros) o `radio` (opciones de formulario). Lo usan fichas y avistamientos |
 | `RequiredMark` ✅ (`required-mark.tsx`) | Asterisco rojo de campo obligatorio para el final de una etiqueta; `TextField` lo muestra con `required` |
