@@ -9,6 +9,7 @@ import { FormScreen } from '@/components/layout/form-screen';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import { AUTH_LABELS, AUTH_MESSAGES } from '../constants';
 import { getLoginErrorMessage, useLogin } from '../hooks';
@@ -16,7 +17,10 @@ import { loginSchema, type LoginFormValues } from '../schemas';
 import { AuthFooter } from './auth-footer';
 import { AuthHeader } from './auth-header';
 
-const OPOSSUM = require('@/assets/images/illustrations/opossum.png');
+const BRAND_LOGO = {
+  light: require('@/assets/images/brand-logo.png'),
+  dark: require('@/assets/images/brand-logo-dark.png'),
+};
 
 /** HU-1: inicio de sesión con correo y contraseña (diseño Figma "Inicio de sesion", nodo 43:229). */
 export function LoginScreen() {
@@ -29,6 +33,7 @@ export function LoginScreen() {
     defaultValues: { email: '', password: '' },
   });
   const loginMutation = useLogin();
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   // Se vuelve aquí con `?registered=true` tras registrarse (HU-2 CA1) o con
   // `?passwordReset=true` tras restablecer la contraseña (HU-1.1).
   const { registered, passwordReset } = useLocalSearchParams<{
@@ -52,8 +57,13 @@ export function LoginScreen() {
 
   return (
     <FormScreen>
-      <View style={styles.illustration}>
-        <Image source={OPOSSUM} style={styles.opossum} contentFit="contain" accessible={false} />
+      <View style={styles.logoContainer}>
+        <Image
+          source={BRAND_LOGO[scheme]}
+          style={styles.logo}
+          contentFit="contain"
+          accessible={false}
+        />
       </View>
 
       <AuthHeader title={AUTH_LABELS.loginTitle} subtitle={AUTH_LABELS.loginSubtitle} />
@@ -134,13 +144,13 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  illustration: {
+  logoContainer: {
     alignItems: 'center',
-    padding: 10,
+    paddingVertical: Spacing.three,
   },
-  opossum: {
-    width: 90,
-    height: 175,
+  logo: {
+    width: 120,
+    height: 118,
   },
   fields: {
     gap: Spacing.three,
