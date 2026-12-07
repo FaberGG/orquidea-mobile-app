@@ -7,7 +7,7 @@ import GLYPHS_BOLD_PUNCTUATION from '@/assets/maps/estilo/glyphs/Nunito-Bold/819
 import GLYPHS_REGULAR_GENERAL from '@/assets/maps/estilo/glyphs/Nunito-Regular/0-255.pbf';
 import GLYPHS_REGULAR_PUNCTUATION from '@/assets/maps/estilo/glyphs/Nunito-Regular/8192-8447.pbf';
 import SPRITE_INDEX from '@/assets/maps/estilo/sprite.json';
-import SPRITE_INDEX_2X from '@/assets/maps/estilo/sprite@2x.json';
+import SPRITE_INDEX_2X from '@/assets/maps/estilo/sprite-2x.json';
 import MAP_STYLE from '@/assets/maps/estilo/style.json';
 
 /**
@@ -17,6 +17,10 @@ import MAP_STYLE from '@/assets/maps/estilo/style.json';
  *
  * - `glyphs/<fuente>/<rango>.pbf`
  * - `sprite.json`, `sprite.png`, `sprite@2x.json`, `sprite@2x.png`
+ *
+ * En la app el sprite de alta resolución se llama `sprite-2x.*`: Metro trata el sufijo `@2x` como variante de
+ * densidad de `sprite.png` y no deja pedirlo directo. Al copiarlo se le pone el nombre `sprite@2x.*` que pide
+ * MapLibre.
  *
  * Metro no permite `require` con comodines: cada archivo se lista aquí. Los `.json` del sprite los carga Metro
  * como módulos, así que se escriben con su contenido; el resto se copia como asset (igual que el PMTiles).
@@ -33,7 +37,7 @@ const BINARY_FILES: { path: string[]; asset: number }[] = [
   { path: ['glyphs', 'Nunito-Bold', '0-255.pbf'], asset: GLYPHS_BOLD_GENERAL },
   { path: ['glyphs', 'Nunito-Bold', '8192-8447.pbf'], asset: GLYPHS_BOLD_PUNCTUATION },
   { path: ['sprite.png'], asset: require('@/assets/maps/estilo/sprite.png') as number },
-  { path: ['sprite@2x.png'], asset: require('@/assets/maps/estilo/sprite@2x.png') as number },
+  { path: ['sprite@2x.png'], asset: require('@/assets/maps/estilo/sprite-2x.png') as number },
 ];
 
 const JSON_FILES: { path: string[]; content: unknown }[] = [
