@@ -13,6 +13,7 @@ Archivo previsto: `auth.api.ts`
 | `requestPasswordReset({ email })` | `POST /api/autenticacion/recuperar-contrasena` → envía un código de 6 dígitos | HU-1.1 |
 | `resetPassword({ email, code, password })` | `POST /api/autenticacion/restablecer-contrasena` | HU-1.1 |
 | `register({ firstName, lastName, email, password })` | `POST /api/autenticacion/registro` | HU-2 |
+| `deleteAccount({ password })` | `DELETE /api/autenticacion/yo` con `{ contrasena }` en el cuerpo → `204` | SCRUM-88 |
 
 No hay funciones de renovación de token ni de cierre de sesión: la API no tiene esos endpoints. Cerrar sesión
 (HU-3) es borrar el token localmente (`useLogout`).

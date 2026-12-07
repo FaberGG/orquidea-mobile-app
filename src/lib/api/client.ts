@@ -128,6 +128,7 @@ export const apiClient = {
   post: <T>(path: string, options?: RequestOptions) => request<T>('POST', path, options),
   put: <T>(path: string, options?: RequestOptions) => request<T>('PUT', path, options),
   patch: <T>(path: string, options?: RequestOptions) => request<T>('PATCH', path, options),
-  delete: <T>(path: string, options?: Omit<RequestOptions, 'body' | 'formData'>) =>
+  /** Admite cuerpo JSON (p. ej. eliminar la cuenta propia pide la contraseña en el cuerpo). */
+  delete: <T>(path: string, options?: Omit<RequestOptions, 'formData'>) =>
     request<T>('DELETE', path, options),
 };

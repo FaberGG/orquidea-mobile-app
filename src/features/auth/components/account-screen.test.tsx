@@ -3,24 +3,28 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { router } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 
-import { handleForbidden } from '@/lib/api';
-import { clearToken, getToken } from '@/lib/storage';
+import { ApiError, handleForbidden } from '@/lib/api';
+// El cliente HTTP lo llama ante un 401; la prueba lo invoca a mano porque `../api` está simulado.
+import { handleUnauthorized } from '@/lib/api/auth-interceptor';
+import { clearToken, deleteSecureItem, getToken } from '@/lib/storage';
 import { RoleProvider } from '@/permissions';
 
-import { getMe } from '../api';
-import { AUTH_LABELS, authKeys } from '../constants';
+import { deleteAccount, getMe } from '../api';
+import { AUTH_LABELS, AUTH_MESSAGES, authKeys } from '../constants';
 import { useSession } from '../hooks';
 import { type User } from '../types';
 import { AccountScreen } from './account-screen';
 import { SessionProvider } from './session-provider';
+import { registerAccountLocalData } from '../utils/account-local-data';
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn(), push: jest.fn() } }));
 jest.mock('@/lib/storage', () => ({
   getToken: jest.fn(),
   saveToken: jest.fn(),
   clearToken: jest.fn(),
+  deleteSecureItem: jest.fn(),
 }));
-jest.mock('../api', () => ({ getMe: jest.fn() }));
+jest.mock('../api', () => ({ getMe: jest.fn(), deleteAccount: jest.fn() }));
 
 const SUPERADMIN: User = {
   id: '1',
@@ -164,5 +168,132 @@ describe('AccountScreen (HU-3)', () => {
 
     expect(queryClient.getQueryData(authKeys.me())).toBeNull();
     expect(await screen.findByText(AUTH_LABELS.loginButtonGuest)).toBeTruthy();
+  });
+});
+
+describe('AccountScreen: eliminar cuenta (SCRUM-88)', () => {
+  const deletePath = '/api/autenticacion/yo';
+  let unregisterLocalData: (() => void) | undefined;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity },
+        mutations: { retry: false, gcTime: Infinity },
+      },
+    });
+  });
+
+  afterEach(() => {
+    unregisterLocalData?.();
+    unregisterLocalData = undefined;
+    queryClient.clear();
+  });
+
+  /** El botón de confirmar del diálogo (el de la pantalla es el primero). */
+  const confirmButton = () =>
+    screen.getAllByRole('button', { name: AUTH_LABELS.deleteAccountButton })[1];
+
+  async function openDialogAndType(password: string) {
+    await fireEvent.press(await screen.findByText(AUTH_LABELS.deleteAccountButton));
+    expect(screen.getByText(AUTH_LABELS.deleteAccountTitle)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText(AUTH_LABELS.currentPasswordLabel), password);
+  }
+
+  it('pide confirmación y deshabilita ELIMINAR CUENTA mientras la contraseña está vacía', async () => {
+    await renderAccount(SUPERADMIN);
+
+    await fireEvent.press(await screen.findByText(AUTH_LABELS.deleteAccountButton));
+
+    expect(screen.getByText(AUTH_LABELS.deleteAccountDescription)).toBeTruthy();
+    expect(confirmButton()).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText(AUTH_LABELS.currentPasswordLabel), 'x');
+    expect(confirmButton()).toBeEnabled();
+  });
+
+  it('avisa cuántos reportes sin enviar se perderán', async () => {
+    unregisterLocalData = registerAccountLocalData({
+      countPending: (id) => (id === SUPERADMIN.id ? 2 : 0),
+      clear: jest.fn(),
+    });
+    await renderAccount(SUPERADMIN);
+
+    await fireEvent.press(await screen.findByText(AUTH_LABELS.deleteAccountButton));
+
+    expect(screen.getByText('Tienes 2 reportes sin enviar; se perderán.')).toBeTruthy();
+  });
+
+  it('con la contraseña incorrecta muestra el error y la sesión sigue activa', async () => {
+    jest.mocked(deleteAccount).mockRejectedValue(
+      new ApiError({
+        status: 400,
+        kind: 'http',
+        path: deletePath,
+        serverMessage: AUTH_MESSAGES.wrongPassword,
+      }),
+    );
+    await renderAccount(SUPERADMIN);
+
+    await openDialogAndType('equivocada');
+    await fireEvent.press(confirmButton());
+
+    expect(await screen.findByText(AUTH_MESSAGES.wrongPassword)).toBeTruthy();
+    expect(deleteAccount).toHaveBeenCalledWith({ password: 'equivocada' });
+    expect(clearToken).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(authKeys.me())).toEqual(SUPERADMIN);
+    expect(screen.getByText(AUTH_LABELS.deleteAccountTitle)).toBeTruthy();
+  });
+
+  it('el único superadministrador ve el mensaje del 409 y conserva la sesión', async () => {
+    jest.mocked(deleteAccount).mockRejectedValue(
+      new ApiError({
+        status: 409,
+        kind: 'http',
+        path: deletePath,
+        serverMessage: AUTH_MESSAGES.lastSuperadmin,
+      }),
+    );
+    await renderAccount(SUPERADMIN);
+
+    await openDialogAndType('correcta');
+    await fireEvent.press(confirmButton());
+
+    expect(await screen.findByText(AUTH_MESSAGES.lastSuperadmin)).toBeTruthy();
+    expect(clearToken).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(authKeys.me())).toEqual(SUPERADMIN);
+  });
+
+  it('al eliminarla cierra la sesión, borra los datos guardados y vuelve al inicio', async () => {
+    const clearLocal = jest.fn().mockResolvedValue(undefined);
+    unregisterLocalData = registerAccountLocalData({ countPending: () => 0, clear: clearLocal });
+    jest.mocked(deleteAccount).mockResolvedValue(undefined);
+    await renderAccount({ ...SUPERADMIN, role: 'user' });
+    queryClient.setQueryData(['sightings', 'pending'], ['dato de la cuenta']);
+
+    await openDialogAndType('correcta');
+    await fireEvent.press(confirmButton());
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+    expect(clearToken).toHaveBeenCalled();
+    expect(deleteSecureItem).toHaveBeenCalledWith('orquidea.session-user');
+    expect(clearLocal).toHaveBeenCalledWith(SUPERADMIN.id);
+    expect(queryClient.getQueryData(authKeys.me())).toBeNull();
+    expect(await screen.findByText(AUTH_LABELS.loginButtonGuest)).toBeTruthy();
+    expect(screen.queryByText(AUTH_LABELS.deleteAccountTitle)).toBeNull();
+  });
+
+  it('con la sesión vencida (401) va al login', async () => {
+    jest.mocked(deleteAccount).mockImplementation(async () => {
+      await handleUnauthorized();
+      throw new ApiError({ status: 401, kind: 'http', path: deletePath });
+    });
+    await renderAccount(SUPERADMIN);
+
+    await openDialogAndType('correcta');
+    await fireEvent.press(confirmButton());
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
+    expect(queryClient.getQueryData(authKeys.me())).toBeNull();
   });
 });

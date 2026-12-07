@@ -11,3 +11,13 @@ lo usa para abrir la app **sin conexión** con la sesión iniciada mientras el t
 Es una copia de apoyo: las funciones **no lanzan errores**. Un fallo del almacenamiento nunca impide iniciar o
 cerrar sesión ni abrir la app; en el peor caso, la sesión no está disponible sin conexión. La API sigue siendo la
 que autoriza: el rol guardado solo decide qué muestra la interfaz hasta que `GET /yo` lo confirma.
+
+## Datos locales de la cuenta (SCRUM-88)
+
+`account-local-data.ts` es un registro de los datos que otras features guardan en el teléfono a nombre de un usuario.
+`auth` no puede importar esas features (ellas importan `@/features/auth`), así que cada una se registra con
+`registerAccountLocalData({ countPending, clear })` (exportado en `index.ts`); hoy lo hace la cola offline de reportes
+de `sightings`.
+
+- `countPendingAccountData(userId)` suma lo que se perderá, para avisarlo en el diálogo de eliminar cuenta.
+- `clearAccountLocalData(userId)` borra en todas las fuentes al eliminar la cuenta; un fallo no se propaga.

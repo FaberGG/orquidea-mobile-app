@@ -10,3 +10,4 @@ export {
 export { useLogout, useSession, type Session } from './hooks';
 export { ROLE_LABELS } from './constants';
 export type { SessionStatus, User } from './types';
+export { registerAccountLocalData, type AccountLocalDataSource } from './utils/account-local-data';

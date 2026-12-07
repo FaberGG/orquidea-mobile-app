@@ -1,4 +1,6 @@
 export {
+  clearQueuedSightings,
+  countQueuedSightings,
   enqueueSighting,
   getSightingQueueState,
   loadSightingQueue,

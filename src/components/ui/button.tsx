@@ -4,7 +4,7 @@ import { ThemedText } from '@/components/themed-text';
 import { FontFamily, MinTouchSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'link';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
@@ -14,7 +14,8 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 
 /**
  * Botón base. `primary` para la acción principal de una pantalla; `secondary` (con borde) para la
- * alternativa junto a ella (p. ej. Cancelar); `link` para acciones de texto.
+ * alternativa junto a ella (p. ej. Cancelar); `danger` para acciones destructivas que no se pueden
+ * deshacer (p. ej. eliminar la cuenta); `link` para acciones de texto.
  */
 export function Button({
   label,
@@ -27,6 +28,14 @@ export function Button({
   const isDisabled = Boolean(disabled) || isLoading;
   const isPrimary = variant === 'primary';
   const isSecondary = variant === 'secondary';
+  const isDanger = variant === 'danger';
+  const labelColor = isPrimary
+    ? theme.onPrimary
+    : isDanger
+      ? theme.onDanger
+      : isSecondary
+        ? theme.textSecondary
+        : theme.primary;
 
   return (
     <Pressable
@@ -36,6 +45,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         isPrimary && [styles.pill, { backgroundColor: theme.primary }],
+        isDanger && [styles.pill, { backgroundColor: theme.danger }],
         isSecondary && [
           styles.pill,
           styles.secondary,
@@ -46,20 +56,13 @@ export function Button({
       ]}
       {...rest}>
       {isLoading ? (
-        <ActivityIndicator color={isPrimary ? theme.onPrimary : theme.primary} />
+        <ActivityIndicator
+          color={isPrimary ? theme.onPrimary : isDanger ? theme.onDanger : theme.primary}
+        />
       ) : (
         <ThemedText
           type={variant === 'link' ? 'small' : 'default'}
-          style={[
-            variant !== 'link' && styles.pillLabel,
-            {
-              color: isPrimary
-                ? theme.onPrimary
-                : isSecondary
-                  ? theme.textSecondary
-                  : theme.primary,
-            },
-          ]}>
+          style={[variant !== 'link' && styles.pillLabel, { color: labelColor }]}>
           {label}
         </ThemedText>
       )}

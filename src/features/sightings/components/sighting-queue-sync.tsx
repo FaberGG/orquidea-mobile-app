@@ -2,12 +2,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useToast } from '@/components/feedback/toast';
-import { useSession } from '@/features/auth';
+import { registerAccountLocalData, useSession } from '@/features/auth';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 
 import { SIGHTINGS_MESSAGES, sightingsKeys } from '../constants';
 import { useSightingQueueState } from '../hooks';
-import { syncSightingQueue, type SightingQueueSyncResult } from '../queue';
+import {
+  clearQueuedSightings,
+  countQueuedSightings,
+  syncSightingQueue,
+  type SightingQueueSyncResult,
+} from '../queue';
 
 type SightingQueueSyncProps = {
   /** Aviso al terminar. Por defecto, un aviso breve (toast) arriba de la pantalla; se reemplaza en pruebas. */
@@ -55,6 +60,17 @@ export function SightingQueueSync({ notify: notifyOverride }: SightingQueueSyncP
       mounted.current = false;
     };
   }, []);
+
+  // SCRUM-88: al eliminar la cuenta, sus reportes sin enviar se pierden (el token ya no vale). El
+  // diálogo de eliminar cuenta avisa cuántos son y, al confirmarse, se borran de la cola.
+  useEffect(
+    () =>
+      registerAccountLocalData({
+        countPending: countQueuedSightings,
+        clear: clearQueuedSightings,
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (!ownerId || status === 'offline' || !hasPending || running.current) return;

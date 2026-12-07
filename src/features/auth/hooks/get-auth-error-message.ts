@@ -43,6 +43,21 @@ export function getForgotPasswordErrorMessage(error: unknown): string {
   return AUTH_MESSAGES.unexpectedError;
 }
 
+/**
+ * SCRUM-88 (eliminar cuenta): `400` contraseña vacía o incorrecta; `409` único superadministrador. Se
+ * muestra el `mensaje` del servidor; los textos locales solo respaldan una respuesta sin cuerpo.
+ */
+export function getDeleteAccountErrorMessage(error: unknown): string {
+  if (!isApiError(error)) return AUTH_MESSAGES.unexpectedError;
+  if (error.kind !== 'http') return AUTH_MESSAGES.networkError;
+  if (error.status >= 400 && error.status < 500) {
+    if (error.serverMessage) return error.serverMessage;
+    if (error.status === 400) return AUTH_MESSAGES.wrongPassword;
+    if (error.status === 409) return AUTH_MESSAGES.lastSuperadmin;
+  }
+  return AUTH_MESSAGES.unexpectedError;
+}
+
 /** HU-1.1 paso 2: un `400` es un código incorrecto o vencido (o datos inválidos). */
 export function getResetPasswordErrorMessage(error: unknown): string {
   if (!isApiError(error)) return AUTH_MESSAGES.unexpectedError;

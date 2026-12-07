@@ -1,9 +1,11 @@
 export {
+  getDeleteAccountErrorMessage,
   getForgotPasswordErrorMessage,
   getLoginErrorMessage,
   getRegisterErrorMessage,
   getResetPasswordErrorMessage,
 } from './get-auth-error-message';
+export { useDeleteAccount, type DeleteAccountVariables } from './use-delete-account';
 export { useLogin } from './use-login';
 export { useLogout } from './use-logout';
 export { useRegister } from './use-register';

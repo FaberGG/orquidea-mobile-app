@@ -46,6 +46,8 @@ export const Colors = {
     primary: Palette.green500,
     onPrimary: Palette.neutroWhite,
     danger: '#B3261E',
+    /** Texto sobre `danger` (botón destructivo). */
+    onDanger: Palette.neutroWhite,
     dangerBackground: '#FCEEEE',
     /** Avisos de atención moderada (prioridad media de los anuncios). */
     warning: '#93370D',
@@ -72,6 +74,7 @@ export const Colors = {
     primary: Palette.green200,
     onPrimary: Palette.neutro900,
     danger: '#F2B8B5',
+    onDanger: Palette.neutro900,
     dangerBackground: '#3A1614',
     warning: '#FEDF89',
     warningBackground: '#4A3410',

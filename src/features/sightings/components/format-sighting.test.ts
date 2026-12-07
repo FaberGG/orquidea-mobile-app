@@ -1,4 +1,9 @@
-import { clampAspectRatio, formatCoordinates, getInitials } from './format-sighting';
+import {
+  clampAspectRatio,
+  formatCoordinates,
+  getInitials,
+  isAnonymousAuthor,
+} from './format-sighting';
 
 describe('getInitials', () => {
   it('toma la inicial del nombre y del apellido', () => {
@@ -8,6 +13,17 @@ describe('getInitials', () => {
 
   it('devuelve "?" sin nombre', () => {
     expect(getInitials('   ')).toBe('?');
+  });
+});
+
+describe('isAnonymousAuthor (SCRUM-88)', () => {
+  it('reconoce el autor de una cuenta eliminada', () => {
+    expect(isAnonymousAuthor('Anónimo')).toBe(true);
+    expect(isAnonymousAuthor(' Anónimo ')).toBe(true);
+  });
+
+  it('no confunde un nombre real', () => {
+    expect(isAnonymousAuthor('Ana Gómez')).toBe(false);
   });
 });
 

@@ -32,6 +32,11 @@ export type PasswordResetRequestDto = {
   contrasena: string;
 };
 
+/** `AccountDeletionRequest`: contraseña actual para eliminar la cuenta propia. */
+export type AccountDeletionRequestDto = {
+  contrasena: string;
+};
+
 export type LoginResponseDto = {
   token: string;
   tipo?: string;

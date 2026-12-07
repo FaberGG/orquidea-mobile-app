@@ -8,7 +8,8 @@
 | `ForgotPasswordScreen` | Campo de correo y botón **ENVIAR**; al éxito navega a `ResetPasswordScreen` | HU-1.1 |
 | `ResetPasswordScreen` | Código de 6 dígitos y nueva contraseña; al éxito vuelve a `LoginScreen` | HU-1.1 |
 | `RegisterScreen` | Nombre, apellido, correo, contraseña y botón **REGISTRARME** | HU-2 |
-| `AccountScreen` | Visitante: invitación a ingresar o registrarse. Con sesión: datos del usuario, botón **CERRAR SESIÓN** y, con `<Can permission="admins:read">`, acceso a gestión de administradores | HU-3 |
+| `AccountScreen` | Visitante: invitación a ingresar o registrarse. Con sesión: datos del usuario, botón **CERRAR SESIÓN** y, con `<Can permission="admins:read">`, acceso a gestión de administradores. Al final, separado, **ELIMINAR CUENTA** (rojo) | HU-3, SCRUM-88 |
+| `DeleteAccountDialog` | Confirmación de eliminar la cuenta: aviso de lo que se borra, reportes sin enviar que se perderán, contraseña (con mostrar/ocultar) y **ELIMINAR CUENTA** deshabilitado con el campo vacío o mientras se envía | SCRUM-88 |
 | `AuthHeader` / `AuthFooter` | Título + subtítulo centrados y pie "pregunta + enlace" comunes a las pantallas de acceso | HU-1, HU-1.1, HU-2 |
 | `SessionProvider` | Contexto de sesión (estado, usuario, rol y acciones); consulta el rol después de un `403`, aplica roles confirmados por la API y limpia cachés al perder permisos | HU-1, HU-3, HU-5 |
 

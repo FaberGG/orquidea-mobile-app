@@ -2,6 +2,8 @@ import { type Kingdom } from './types';
 
 /** Textos de la interfaz de HE-07 (reporte ciudadano de avistamientos). */
 export const SIGHTINGS_LABELS = {
+  // SCRUM-88: la API pone este autor (`recordedBy`) en los reportes de cuentas eliminadas.
+  anonymousAuthor: 'Anónimo',
   // Pestaña Comunidad (Figma: "Comunidad · Usuario" y "Comunidad · Administrador")
   communityTitle: 'Comunidad',
   announcements: 'Anuncios',

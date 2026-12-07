@@ -1,3 +1,4 @@
+import { SIGHTINGS_LABELS } from '../constants';
 import { type Coordinates } from '../types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -23,6 +24,11 @@ export function getInitials(name: string): string {
     .map((part) => part[0].toUpperCase())
     .join('');
   return initials.length > 0 ? initials : '?';
+}
+
+/** SCRUM-88: reporte de una cuenta eliminada; no tiene iniciales que mostrar. */
+export function isAnonymousAuthor(name: string): boolean {
+  return name.trim() === SIGHTINGS_LABELS.anonymousAuthor;
 }
 
 /** Coordenadas legibles con 5 decimales (~1 m), p. ej. `2.45980, -76.61150`. */
