@@ -59,6 +59,10 @@ Usa la base offline de SCRUM-63 (`@/lib/offline`, guía `docs/architecture/OFFLI
   REINTENTAR (deshabilitado sin red) / DESCARTAR (con confirmación).
 - **Solo del dueño:** cada usuario ve y envía solo sus reportes; si inicia sesión otra persona en el mismo
   teléfono, los de la primera se quedan guardados hasta que ella vuelva.
+- **Cuenta eliminada (SCRUM-88):** `SightingQueueSync` registra la cola con `registerAccountLocalData`
+  (`@/features/auth`). El diálogo de eliminar cuenta avisa cuántos reportes sin enviar se perderán
+  (`countQueuedSightings`) y, al confirmarse la eliminación, `clearQueuedSightings` borra todos los del
+  usuario (en cualquier estado) y sus fotos: con el token anterior ya no se pueden enviar.
 - **Sin duplicados (SCRUM-66):** el formulario genera el UUID una sola vez y lo usa en el envío directo,
   en sus reintentos y, si la conexión falla, en la cola. Un reporte sale de la cola solo cuando la API
   confirma: `201` (creado) o `200` (ya existía con ese `id` y es del mismo autor; se devuelve el guardado).

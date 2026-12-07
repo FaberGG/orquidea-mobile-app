@@ -29,7 +29,7 @@
 | `sighting-location-field.tsx` | Ubicación actual del teléfono con `expo-location` (ADR-0013) o, con conexión, "Elegir en el mapa" con `MapLocationPicker` de `@/features/map` (SCRUM-72) |
 | `info-note.tsx` | Nota verde de "Revisión administrativa" |
 | `queued-sightings-section.tsx` | HU-22: "Tus reportes sin enviar" con estado, REINTENTAR y DESCARTAR |
-| `sighting-queue-sync.tsx` | HU-22 CA2: `SightingQueueSync`, envía la cola sin interfaz y avisa al terminar (montado en `AppProviders`) |
+| `sighting-queue-sync.tsx` | HU-22 CA2: `SightingQueueSync`, envía la cola sin interfaz y avisa al terminar (montado en `AppProviders`). También registra la cola para borrarla al eliminar la cuenta (SCRUM-88) |
 | `pick-sighting-photo.ts` | Galería + validación jpg/png ≤ 10 MB |
 | `format-sighting.ts` | Fecha `dd/mm/aaaa · hh:mm`, iniciales, coordenadas, enlace a mapas y proporción acotada |
 

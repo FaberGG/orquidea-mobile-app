@@ -3,12 +3,15 @@ import { getOfflineJson, removeLocalFile, storeLocalFile } from '@/lib/offline';
 
 import { type SightingInput } from '../types';
 import {
+  clearQueuedSightings,
+  countQueuedSightings,
   enqueueSighting,
   getSightingQueueState,
   loadSightingQueue,
   removeQueuedSighting,
   resetSightingQueueForTests,
   retryQueuedSighting,
+  setQueuedSightingStatus,
   SIGHTING_QUEUE_KEY,
   type QueuedSighting,
 } from './sighting-queue';
@@ -114,6 +117,23 @@ describe('cola de reportes sin conexión (HU-22 CA1)', () => {
 
     expect(getSightingQueueState().items).toEqual([]);
     expect(removeLocalFile).toHaveBeenCalledWith('file:///pending-sightings/uuid-1.jpg');
+  });
+});
+
+describe('cuenta eliminada (SCRUM-88)', () => {
+  it('borra todos los reportes del usuario, en cualquier estado, y sus fotos', async () => {
+    const pending = await enqueueSighting(WITH_PHOTO, 'user-1');
+    const failed = await enqueueSighting(INPUT, 'user-1');
+    await setQueuedSightingStatus([failed.id], 'failed', 'Foto inválida.');
+    const other = await enqueueSighting(INPUT, 'user-2');
+    expect(countQueuedSightings('user-1')).toBe(2);
+
+    await clearQueuedSightings('user-1');
+
+    expect(getSightingQueueState().items).toEqual([other]);
+    expect(await getOfflineJson<QueuedSighting[]>(SIGHTING_QUEUE_KEY)).toEqual([other]);
+    expect(removeLocalFile).toHaveBeenCalledTimes(1);
+    expect(removeLocalFile).toHaveBeenCalledWith(pending.input.photo?.uri);
   });
 });
 

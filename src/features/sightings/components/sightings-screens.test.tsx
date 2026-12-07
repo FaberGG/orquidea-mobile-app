@@ -29,7 +29,10 @@ import { SightingQueueSync } from './sighting-queue-sync';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/hooks/use-network-status', () => ({ useNetworkStatus: jest.fn() }));
-jest.mock('@/features/auth', () => ({ useSession: jest.fn() }));
+jest.mock('@/features/auth', () => ({
+  useSession: jest.fn(),
+  registerAccountLocalData: jest.fn(() => () => undefined),
+}));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-local-1' }));
 jest.mock('../api', () => ({
   listApprovedSightings: jest.fn(),

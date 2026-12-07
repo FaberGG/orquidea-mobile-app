@@ -128,6 +128,24 @@ export async function removeQueuedSighting(id: string): Promise<void> {
   if (photoUri) removeLocalFile(photoUri);
 }
 
+/**
+ * SCRUM-88: la cuenta se eliminó. Sus reportes (en cualquier estado) ya no se pueden enviar, porque su
+ * token dejó de valer: se quitan de la cola con sus fotos guardadas.
+ */
+export async function clearQueuedSightings(ownerId: string): Promise<void> {
+  await loadSightingQueue();
+  const photoUris = state.items
+    .filter((item) => item.ownerId === ownerId)
+    .flatMap((item) => (item.input.photo ? [item.input.photo.uri] : []));
+  await updateQueue((items) => items.filter((item) => item.ownerId !== ownerId));
+  photoUris.forEach((uri) => removeLocalFile(uri));
+}
+
+/** Reportes del usuario guardados en el teléfono sin enviar (cualquier estado). */
+export function countQueuedSightings(ownerId: string): number {
+  return state.items.filter((item) => item.ownerId === ownerId).length;
+}
+
 export async function setQueuedSightingStatus(
   ids: readonly string[],
   status: QueuedSightingStatus,
