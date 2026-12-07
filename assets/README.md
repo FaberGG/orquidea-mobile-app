@@ -6,7 +6,7 @@
 | Carpeta | Contenido |
 |---|---|
 | `brand/` | Maestro vectorial, paleta y recursos para App Store y Google Play |
-| `images/` | Ícono de la app, splash, íconos adaptativos de Android, imágenes de la UI |
+| `images/` | Ícono de la app, splash, íconos adaptativos de Android, imágenes de la UI. `brand-logo.png` / `brand-logo-dark.png` (`@2x`, `@3x`): símbolo recortado para el inicio de sesión; la variante oscura usa neutro-50 y la flor opaca para no apagarse sobre el fondo oscuro |
 | `images/tabIcons/` | Íconos de las pestañas (`@2x`, `@3x`) |
 | `expo.icon/` | Ícono de iOS (formato Icon Composer) |
 | `fonts/` | Previsto: tipografías propias si el diseño las define (cargar con `expo-font`) |
