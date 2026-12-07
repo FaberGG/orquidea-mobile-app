@@ -1,5 +1,5 @@
 import { type StyleSpecification } from '@maplibre/maplibre-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useToast } from '@/components/feedback/toast';
 import { useNetworkStatus } from '@/hooks/use-network-status';
@@ -8,11 +8,9 @@ import {
   MAP_SOURCE_MESSAGES,
   MAP_SOURCE_NOTICE_DELAY_MS,
   MAP_SOURCE_SETTLE_MS,
-  MAP_STYLE_URL,
   ONLINE_MAP_TIMEOUT_MS,
 } from '../constants';
-import { useOfflineTiles } from './use-offline-tiles';
-import { createOfflineMapStyle } from '../utils/offline-map-style';
+import { useBaseMapStyles } from './use-base-map-styles';
 
 export type MapSourceMode = 'online' | 'offline';
 
@@ -31,7 +29,8 @@ export type MapSource = {
  *
  * - Con conexión: OpenFreeMap.
  * - Sin conexión, o si OpenFreeMap falla o no carga en `ONLINE_MAP_TIMEOUT_MS`: el PMTiles de Popayán
- *   (SCRUM-85), con el estilo provisional hasta el estilo propio de SCRUM-82.
+ *   (SCRUM-85).
+ * - Los dos modos usan el estilo propio de SCRUM-82 (etiquetas e íconos), vía `useBaseMapStyles`.
  * - Los cambios de red esperan `MAP_SOURCE_SETTLE_MS` estables, para que una red que parpadea no haga
  *   saltar el mapa. Al recuperar la red se vuelve a intentar OpenFreeMap.
  * - Avisa una vez por cambio: "Usar mapa offline" al pasar al mapa offline y "Usando mapa con conexión"
@@ -43,7 +42,7 @@ export type MapSource = {
 export function useMapSource(): MapSource {
   const { status } = useNetworkStatus();
   const { show } = useToast();
-  const offlineTiles = useOfflineTiles();
+  const { onlineStyle, offlineStyle } = useBaseMapStyles();
   const isNetworkOffline = status === 'offline';
   const [settledOffline, setSettledOffline] = useState(isNetworkOffline);
   const [onlineFailed, setOnlineFailed] = useState(false);
@@ -95,12 +94,6 @@ export function useMapSource(): MapSource {
     announce(MAP_SOURCE_MESSAGES.offline);
   }, [mode, announce]);
 
-  const offlineTilesUrl = offlineTiles.status === 'ready' ? offlineTiles.url : null;
-  const offlineStyle = useMemo(
-    () => (offlineTilesUrl ? createOfflineMapStyle(offlineTilesUrl) : null),
-    [offlineTilesUrl],
-  );
-
   const onStyleLoaded = useCallback(() => {
     if (mode !== 'online') return;
     setOnlineLoaded(true);
@@ -117,7 +110,7 @@ export function useMapSource(): MapSource {
     mode,
     // Si el PMTiles aún no está listo (o falló), se queda el estilo en línea: el sendero y las estaciones
     // se siguen viendo desde la caché.
-    mapStyle: mode === 'offline' && offlineStyle ? offlineStyle : MAP_STYLE_URL,
+    mapStyle: mode === 'offline' && offlineStyle ? offlineStyle : onlineStyle,
     onStyleLoaded,
     onLoadFailed,
   };

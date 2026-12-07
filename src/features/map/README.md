@@ -41,7 +41,10 @@ la consulta directa y la gestión de estaciones.
 | `constants.ts` | Textos, claves de caché y mensajes de HU-12 |
 | `utils/map-camera.ts` | Vista inicial del recorrido (bounds + margen), vista de ubicación y conversión `[longitud, latitud]` |
 | `utils/offline-tiles.ts` | SCRUM-85: copia el PMTiles empaquetado a documentos (`getOfflineTilesUri`), `toPmtilesUrl` e `isInsideOfflineArea` (`OFFLINE_MAP_BOUNDS`) |
-| `utils/offline-map-style.ts` | SCRUM-85: estilo **provisional** sin conexión (agua, vegetación, edificios y vías, sin etiquetas) hasta el estilo propio con glyphs y sprites (SCRUM-82) |
+| `utils/map-style.ts` | SCRUM-82 / SCRUM-84: `createMapStyle(tilesUrl, assetsUri)`, el estilo propio (`assets/maps/estilo/style.json`) con la URL de las teselas y la carpeta local de glyphs y sprites |
+| `utils/map-style-assets.ts` | SCRUM-82 / SCRUM-84: copia glyphs (Nunito) y sprites (íconos) a `documents/bundled-maps/estilo-<versión>/` |
+| `hooks/use-base-map-styles.ts` | SCRUM-84: estilos con y sin conexión para el mapa y el selector; si el estilo propio no se pudo preparar, usa los de respaldo |
+| `utils/offline-map-style.ts` | SCRUM-85: estilo de **respaldo** sin conexión (agua, vegetación, edificios y vías, sin etiquetas), si los glyphs y sprites no se pudieron preparar |
 | `hooks/use-offline-tiles.ts` | SCRUM-85: URL `pmtiles://` lista para MapLibre |
 | `index.ts` | Exporta la API pública de la feature |
 
@@ -83,8 +86,8 @@ OpenFreeMap con conexión y ese archivo sin ella.
   `<OfflineMapPreload />` (montado en `src/providers`) hace la copia al abrir la app, cuando sí hay conexión
   con Metro, y no la primera vez que se abre el mapa (que puede ser ya sin conexión).
 - `useOfflineTiles()` entrega `pmtiles://file:///…` para la fuente vectorial `openmaptiles`.
-- El **selector de ubicación** ya no exige conexión: sin red usa ese archivo con el estilo provisional
-  (`createOfflineMapStyle`), muestra el aviso de que el mapa cubre Popayán y ofrece **USAR MI UBICACIÓN (GPS)**.
+- El **selector de ubicación** ya no exige conexión: sin red usa ese archivo con el estilo propio
+  (`useBaseMapStyles`), muestra el aviso de que el mapa cubre Popayán y ofrece **USAR MI UBICACIÓN (GPS)**.
   Si el punto queda fuera de `OFFLINE_MAP_BOUNDS`, lo avisa. Con estado de red desconocido se comporta como con
   conexión.
 
@@ -100,11 +103,15 @@ OpenFreeMap con conexión y ese archivo sin ella.
 - Capas, de abajo arriba: mapa base, ilustración del humedal (`assets/maps/humedal-ilustracion.png`,
   SCRUM-83, desde zoom 15, esquinas en `WETLAND_ILLUSTRATION`), sendero y estaciones. La ilustración es un
   asset: se ve igual con y sin conexión.
-- Hoy cambia el estilo completo (el de OpenFreeMap por URL o el provisional offline); ningún estilo trae
-  `center` ni `zoom`, así que la cámara no se mueve. Con el estilo propio empaquetado (SCRUM-82) solo
-  cambiará la URL de la fuente `openmaptiles`.
+- **Estilo propio (SCRUM-82, integrado en SCRUM-84):** `assets/maps/estilo/` (de Juan Sebastián): colores del
+  proyecto, letra Nunito (OFL) y 10 íconos de POI. El mismo estilo con y sin conexión; solo cambia la URL de la
+  fuente `openmaptiles` (`ONLINE_TILES_URL` o el PMTiles), así que las etiquetas son iguales en los dos modos.
+  Los glyphs y sprites se copian a documentos al abrir la app (`<OfflineMapPreload />`). Las fuentes se
+  renombraron a `Nunito-Regular` y `Nunito-Bold` (sin espacios, por las rutas `file://`). Si no se pudieron
+  preparar, se usa `MAP_STYLE_URL` con conexión y `createOfflineMapStyle` sin conexión. Para cambiar el estilo,
+  subir `metadata["orquidea:version"]` en `style.json`: así se vuelve a copiar en los dispositivos.
 
-**Pendiente:** el estilo propio con etiquetas e íconos (SCRUM-82) y validar en QGIS la ubicación de la
+**Pendiente:** validar en QGIS la ubicación de la
 ilustración: sus esquinas (centro ≈ 2.4572, −76.6317) quedan ~2 km al oeste de `WETLAND_CENTER`
 (2.4598, −76.6115); hay que confirmar cuál es la ubicación real con el recorrido de `/api/mapa`. Falta probar en dispositivo que MapLibre abre `pmtiles://file://…` (spike de
 [ADR-0018](../../../docs/decisions/0018-mapa-con-maplibre-y-openfreemap.md)); plan B: `mbtiles://`.

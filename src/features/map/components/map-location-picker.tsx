@@ -6,7 +6,7 @@ import {
   Marker,
   ViewAnnotation,
 } from '@maplibre/maplibre-react-native';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,8 +17,8 @@ import { useNetworkStatus } from '@/hooks/use-network-status';
 import { useTheme } from '@/hooks/use-theme';
 import { getCurrentLocation } from '@/lib/location';
 
-import { LOCATION_PICKER_LABELS, MAP_STYLE_URL, WETLAND_CENTER } from '../constants';
-import { useOfflineTiles } from '../hooks/use-offline-tiles';
+import { LOCATION_PICKER_LABELS, WETLAND_CENTER } from '../constants';
+import { useBaseMapStyles } from '../hooks/use-base-map-styles';
 import { useTrailMap } from '../hooks/use-trail-map';
 import { type Coordinates, type TrailMap } from '../types';
 import { MapAttribution, MapPin, TrailSegmentsLayer } from './map-layers';
@@ -29,7 +29,6 @@ import {
   LOCATION_ZOOM,
   toLngLat,
 } from '../utils/map-camera';
-import { createOfflineMapStyle } from '../utils/offline-map-style';
 import { isInsideOfflineArea } from '../utils/offline-tiles';
 
 export type MapLocationPickerProps = {
@@ -74,7 +73,7 @@ function PickerContent({ value, onConfirm, onCancel }: Omit<MapLocationPickerPro
   const { status: networkStatus } = useNetworkStatus();
   // Estado desconocido = como con conexión (no bloquea, igual que en el resto de la app).
   const isOffline = networkStatus === 'offline';
-  const offlineTiles = useOfflineTiles(isOffline);
+  const { onlineStyle, offlineStyle, offlineStatus } = useBaseMapStyles(isOffline);
   const cameraRef = useRef<CameraRef>(null);
   const [point, setPoint] = useState<Coordinates | null>(value);
   const [isLocating, setIsLocating] = useState(false);
@@ -82,12 +81,7 @@ function PickerContent({ value, onConfirm, onCancel }: Omit<MapLocationPickerPro
   // La vista se calcula una vez: si el sendero llega después, no se mueve el mapa bajo el dedo.
   const [initialViewState] = useState(() => getPickerInitialViewState(value, map));
 
-  const offlineTilesUrl = offlineTiles.status === 'ready' ? offlineTiles.url : null;
-  const offlineStyle = useMemo(
-    () => (offlineTilesUrl ? createOfflineMapStyle(offlineTilesUrl) : null),
-    [offlineTilesUrl],
-  );
-  const mapStyle = isOffline ? offlineStyle : MAP_STYLE_URL;
+  const mapStyle = isOffline ? offlineStyle : onlineStyle;
   const isOutsideOfflineArea = isOffline && point !== null && !isInsideOfflineArea(point);
 
   const choosePoint = (coordinates: Coordinates) => {
@@ -173,7 +167,7 @@ function PickerContent({ value, onConfirm, onCancel }: Omit<MapLocationPickerPro
           </>
         ) : (
           <View style={styles.mapPlaceholder}>
-            {offlineTiles.status === 'error' ? (
+            {offlineStatus === 'error' ? (
               <ThemedText type="small" themeColor="textSecondary" accessibilityRole="alert">
                 {LOCATION_PICKER_LABELS.offlineMapUnavailable}
               </ThemedText>

@@ -4,15 +4,15 @@ import { type StyleSpecification } from '@maplibre/maplibre-react-native';
 export const OFFLINE_SOURCE_ID = 'openmaptiles';
 
 /**
- * SCRUM-85: estilo **provisional** para el mapa offline (PMTiles de Popayán, esquema OpenMapTiles). Solo
- * dibuja agua, vegetación, parques, edificios y vías: sin etiquetas ni íconos, porque los glyphs y sprites
- * empaquetados llegan con el estilo propio (tarea 3 del plan del mapa, SCRUM-82), que lo reemplazará. No
- * incluye `center` ni `zoom` para no mover la cámara al cambiar de estilo.
+ * SCRUM-85: estilo de **respaldo** para el mapa offline (PMTiles de Popayán, esquema OpenMapTiles). Solo
+ * dibuja agua, vegetación, parques, edificios y vías: sin etiquetas ni íconos. Desde SCRUM-84 se usa el estilo
+ * propio (`createMapStyle`); este queda solo si los glyphs y sprites no se pudieron preparar. No incluye
+ * `center` ni `zoom` para no mover la cámara al cambiar de estilo.
  */
 export function createOfflineMapStyle(tilesUrl: string): StyleSpecification {
   return {
     version: 8,
-    name: 'Terravia sin conexión (provisional)',
+    name: 'Terravia sin conexión (respaldo)',
     sources: {
       [OFFLINE_SOURCE_ID]: { type: 'vector', url: tilesUrl },
     },

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { getMapStyleAssetsUri } from '../utils/map-style-assets';
 import { getOfflineTilesUri } from '../utils/offline-tiles';
 
 /**
@@ -18,6 +19,11 @@ export function OfflineMapPreload() {
     getOfflineTilesUri().catch((error: unknown) => {
       if (__DEV__)
         console.warn('[mapa offline] no se pudo preparar el PMTiles al abrir la app', error);
+    });
+    // SCRUM-84: también los glyphs y sprites del estilo propio, por la misma razón.
+    getMapStyleAssetsUri().catch((error: unknown) => {
+      if (__DEV__)
+        console.warn('[mapa] no se pudo preparar el estilo propio al abrir la app', error);
     });
   }, []);
 

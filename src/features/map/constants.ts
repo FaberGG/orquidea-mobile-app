@@ -40,6 +40,12 @@ export const MAP_LABELS = {
  */
 export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
+/**
+ * SCRUM-84: teselas vectoriales de OpenFreeMap (TileJSON, esquema OpenMapTiles) para el estilo propio del mapa
+ * con conexión. `MAP_STYLE_URL` queda como respaldo si el estilo propio no se pudo preparar.
+ */
+export const ONLINE_TILES_URL = 'https://tiles.openfreemap.org/planet';
+
 /** Atribución obligatoria de los datos (ODbL) y del esquema de los mosaicos; debe verse sobre el mapa. */
 export const MAP_ATTRIBUTION = '© OpenStreetMap contributors · © OpenMapTiles';
 

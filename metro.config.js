@@ -7,4 +7,7 @@ const config = getDefaultConfig(__dirname);
 // como asset. Metro solo empaqueta las extensiones que conoce.
 config.resolver.assetExts.push('pmtiles');
 
+// SCRUM-84: glyphs (letra Nunito) del estilo propio del mapa (`assets/maps/estilo/glyphs/`).
+config.resolver.assetExts.push('pbf');
+
 module.exports = config;

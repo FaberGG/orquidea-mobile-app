@@ -88,6 +88,7 @@
     "moduleNameMapper": {
       "\\.css$": "<rootDir>/jest/style-mock.js",
       "\\.pmtiles$": "<rootDir>/jest/file-mock.js",
+      "\\.pbf$": "<rootDir>/jest/file-mock.js",
       "^expo-sqlite/kv-store$": "<rootDir>/jest/kv-store-mock.js",
       "^@maplibre/maplibre-react-native$": "<rootDir>/jest/maplibre-react-native-mock.js",
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
