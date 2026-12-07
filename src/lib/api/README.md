@@ -7,7 +7,7 @@ sobre este cliente; ningún otro lugar usa `fetch` directamente.
 
 | Archivo | Contenido |
 |---|---|
-| `client.ts` | `apiClient.get/post/put/patch/delete` sobre `fetch`; base URL desde `@/config`; JSON y `multipart/form-data` |
+| `client.ts` | `apiClient.get/post/put/patch/delete` sobre `fetch`; base URL desde `@/config`; JSON (también en `DELETE`, p. ej. eliminar la cuenta) y `multipart/form-data` |
 | `auth-interceptor.ts` | Adjunta `Authorization: Bearer <token>`; ante `401` notifica cierre de sesión y ante `403` actualiza el rol para aplicar permisos vigentes |
 | `api-error.ts` | Clase `ApiError` (`status`, `message`, `path`) construida desde `ApiErrorResponse` (`estado`, `mensaje`, `ruta`); errores de red/timeout con `status: 0`. Debe tolerar cuerpos vacíos (docs/api B4) |
 | `index.ts` | API pública |

@@ -40,6 +40,19 @@ describe('apiClient', () => {
     expect(init.headers['Content-Type']).toBe('application/json');
   });
 
+  it('envía el cuerpo JSON también en peticiones DELETE', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(204));
+
+    await expect(
+      apiClient.delete('/api/autenticacion/yo', { body: { contrasena: 'secreta' } }),
+    ).resolves.toBeUndefined();
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.method).toBe('DELETE');
+    expect(init.body).toBe('{"contrasena":"secreta"}');
+    expect(init.headers['Content-Type']).toBe('application/json');
+  });
+
   it('agrega los parámetros de consulta omitiendo los indefinidos', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, []));
 
