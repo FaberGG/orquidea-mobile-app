@@ -10,6 +10,7 @@
 | HU-1.1 | ✅ Implementada (`feature/recuperar-contrasena`), flujo de dos pasos con código de 6 dígitos; sin diseño en Figma (sigue el estilo del login) |
 | HU-2 | ✅ Implementada (`feature/registro`), diseño Figma nodo `44:468` |
 | HU-3 | ✅ Implementada (`feature/cerrar-sesion`): pestaña **Cuenta** con CERRAR SESIÓN; sin diseño en Figma |
+| SCRUM-88 (E-01) | ✅ Eliminar la cuenta desde **Cuenta** (exigido por App Store y Google Play); sin diseño en Figma |
 
 Diseño: Figma "Humedal Orquidea", sección **HE-1 Registro y Autenticacion** (login: nodo `43:229`). Donde el
 Figma y los criterios de aceptación difieren, mandan los criterios: botón **INGRESAR** (Figma: "Iniciar Sesion") y
@@ -23,19 +24,20 @@ enlace **¿Olvidaste tu contraseña?** (Figma: "Olvido su contraseña?"). Los te
 | HU-1.1 | Recuperar contraseña (dos pasos: solicitar código y restablecer) | `ForgotPasswordScreen`, `ResetPasswordScreen` |
 | HU-2 | Registrarse (nombre, apellido, correo, contraseña) | `RegisterScreen` |
 | HU-3 | Cerrar sesión | Acción en `AccountScreen` |
+| SCRUM-88 | Eliminar la cuenta propia con confirmación y contraseña | `AccountScreen` + `DeleteAccountDialog` |
 
 ## Contenido previsto
 
 | Carpeta | Contenido |
 |---|---|
-| [`api/`](api/README.md) | `auth.api.ts`: `login`, `getMe`, `requestPasswordReset`, `resetPassword`, `register` |
-| [`components/`](components/README.md) | `LoginScreen`, `RegisterScreen`, `ForgotPasswordScreen`, `ResetPasswordScreen`, `AccountScreen`, `SessionProvider` |
-| [`hooks/`](hooks/README.md) | `useSession`, `useLogin`, `useRegister`, `useRequestPasswordReset`, `useResetPassword`, `useLogout` |
-| [`schemas/`](schemas/README.md) | `login.schema.ts`, `register.schema.ts`, `forgot-password.schema.ts`, `reset-password.schema.ts` |
+| [`api/`](api/README.md) | `auth.api.ts`: `login`, `getMe`, `requestPasswordReset`, `resetPassword`, `register`, `deleteAccount` |
+| [`components/`](components/README.md) | `LoginScreen`, `RegisterScreen`, `ForgotPasswordScreen`, `ResetPasswordScreen`, `AccountScreen`, `DeleteAccountDialog`, `SessionProvider` |
+| [`hooks/`](hooks/README.md) | `useSession`, `useLogin`, `useRegister`, `useRequestPasswordReset`, `useResetPassword`, `useLogout`, `useDeleteAccount` |
+| [`schemas/`](schemas/README.md) | `login.schema.ts`, `register.schema.ts`, `forgot-password.schema.ts`, `reset-password.schema.ts`, `delete-account.schema.ts` |
 | [`types/`](types/README.md) | `User`, `Session`, `AuthToken`, DTO de la API |
-| [`utils/`](utils/README.md) | `session-user-storage.ts`: último usuario confirmado, para abrir la app sin conexión |
+| [`utils/`](utils/README.md) | `session-user-storage.ts`: último usuario confirmado, para abrir la app sin conexión · `account-local-data.ts`: datos locales que se borran al eliminar la cuenta |
 | `constants.ts` | `AUTH_MESSAGES` con los textos exactos de los criterios de aceptación |
-| `index.ts` | Exporta pantallas, `SessionProvider` y `useSession` |
+| `index.ts` | Exporta pantallas, `SessionProvider`, `useSession` y `registerAccountLocalData` |
 
 ## Sesión
 
@@ -53,6 +55,11 @@ enlace **¿Olvidaste tu contraseña?** (Figma: "Olvido su contraseña?"). Los te
 - La API entrega **un único JWT** sin renovación. Si vence (`401`), se borra y la sesión pasa a `guest`.
 - Si no hay sesión, el rol efectivo es `visitor`.
 - `useLogout` borra el token, limpia la caché de servidor y deja la sesión como `guest` (no hay endpoint de logout).
+- **Eliminar cuenta (SCRUM-88):** `useDeleteAccount` llama a `DELETE /api/autenticacion/yo` con la contraseña actual.
+  Con `204` cierra la sesión como `useLogout`, borra los datos locales del usuario registrados con
+  `registerAccountLocalData` (la cola offline de reportes de `sightings`), vuelve a `/` y avisa "Tu cuenta fue
+  eliminada.". `400` (contraseña vacía o incorrecta) y `409` (único superadministrador) muestran el `mensaje` y no
+  tocan la sesión; `401` es sesión vencida y lleva al login. No usa `<Can>`: todos los roles pueden eliminar su cuenta.
 - Expone el rol a `@/permissions` mediante el provider (ver [ROLES-Y-PERMISOS](../../../docs/architecture/ROLES-Y-PERMISOS.md#5-implementación-prevista)).
 
 ## Mensajes (textuales)
@@ -73,6 +80,7 @@ muestran con su `mensaje`, que coincide con estos textos (ver [CODIGO §10](../.
 | HU-2 campos incompletos | `Todos los campos son obligatorios.` |
 | HU-2 correo inválido | `Ingresa un correo electrónico válido.` |
 | HU-2 éxito (en el login) | `Tu cuenta fue creada. Revisa tu correo e inicia sesión.` (local) |
+| SCRUM-88 eliminar cuenta | `La contraseña es obligatoria.` · `La contraseña es incorrecta.` · `No puedes eliminar la cuenta del único superadministrador de la plataforma.` (textos de la API, respaldo local) · `Tu cuenta fue eliminada.` · `Tienes N reportes sin enviar; se perderán.` |
 | HU-2 reglas sin CA | `El nombre y el apellido deben tener al menos 2 caracteres.` (contrato) · `Las contraseñas no coinciden.` · `Debes aceptar los términos y condiciones y la política de privacidad.` (diseño) |
 
 HU-2: el `409` siempre muestra el texto del criterio (el contrato documenta "El correo electrónico ya está registrado.").

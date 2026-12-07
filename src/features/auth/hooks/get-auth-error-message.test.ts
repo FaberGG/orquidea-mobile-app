@@ -1,7 +1,11 @@
 import { ApiError } from '@/lib/api';
 
 import { AUTH_MESSAGES } from '../constants';
-import { getLoginErrorMessage, getRegisterErrorMessage } from './get-auth-error-message';
+import {
+  getDeleteAccountErrorMessage,
+  getLoginErrorMessage,
+  getRegisterErrorMessage,
+} from './get-auth-error-message';
 
 const path = '/api/autenticacion/iniciar-sesion';
 
@@ -65,5 +69,38 @@ describe('getRegisterErrorMessage', () => {
   it('usa el mensaje de conexión sin red', () => {
     const error = new ApiError({ status: 0, kind: 'network', path: registerPath });
     expect(getRegisterErrorMessage(error)).toBe(AUTH_MESSAGES.networkError);
+  });
+});
+
+describe('getDeleteAccountErrorMessage (SCRUM-88)', () => {
+  const deletePath = '/api/autenticacion/yo';
+
+  it('muestra el mensaje del servidor ante una contraseña incorrecta', () => {
+    const error = new ApiError({
+      status: 400,
+      kind: 'http',
+      path: deletePath,
+      serverMessage: 'La contraseña es incorrecta.',
+    });
+    expect(getDeleteAccountErrorMessage(error)).toBe('La contraseña es incorrecta.');
+  });
+
+  it.each([
+    [400, AUTH_MESSAGES.wrongPassword],
+    [409, AUTH_MESSAGES.lastSuperadmin],
+  ])('usa un mensaje local si un %i llega sin cuerpo', (status, message) => {
+    expect(
+      getDeleteAccountErrorMessage(new ApiError({ status, kind: 'http', path: deletePath })),
+    ).toBe(message);
+  });
+
+  it('usa el mensaje de conexión sin red', () => {
+    const error = new ApiError({ status: 0, kind: 'timeout', path: deletePath });
+    expect(getDeleteAccountErrorMessage(error)).toBe(AUTH_MESSAGES.networkError);
+  });
+
+  it('no muestra mensajes del servidor en errores 5xx', () => {
+    const error = new ApiError({ status: 500, kind: 'http', path: deletePath, serverMessage: 'x' });
+    expect(getDeleteAccountErrorMessage(error)).toBe(AUTH_MESSAGES.unexpectedError);
   });
 });

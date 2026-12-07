@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api';
 
 import {
+  type AccountDeletionRequestDto,
   type LoginCredentials,
   type LoginRequestDto,
   type LoginResult,
@@ -71,4 +72,14 @@ export async function resetPassword({ email, code, password }: PasswordResetData
 export async function getMe(): Promise<User> {
   const response = await apiClient.get<unknown>('/api/autenticacion/yo');
   return toUser(response);
+}
+
+/**
+ * SCRUM-88: `DELETE /api/autenticacion/yo` con la contraseña actual en el cuerpo. Responde `204`.
+ * Contraseña vacía o incorrecta es `400` (no `401`, para no cerrar la sesión); `409` = único
+ * superadministrador. Es autenticada: un `401` (token vencido) cierra la sesión como en el resto.
+ */
+export async function deleteAccount({ password }: { password: string }): Promise<void> {
+  const body: AccountDeletionRequestDto = { contrasena: password };
+  await apiClient.delete<unknown>('/api/autenticacion/yo', { body });
 }
