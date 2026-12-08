@@ -22,6 +22,11 @@
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -40,6 +45,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Orquídea usa las fotos que selecciones para ilustrar fichas, estaciones, componentes del humedal y reportes de avistamientos.",
+          "cameraPermission": "Orquídea necesita acceso a la cámara para escanear códigos QR de especies.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
@@ -55,7 +68,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "La app usa tu ubicación para mostrar tu posición en el mapa y encontrar la estación más cercana."
+          "locationWhenInUsePermission": "Orquídea usa tu ubicación para orientarte en el sendero y marcar el lugar de una estación o un avistamiento cuando tú lo eliges.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ],
       "@react-native-community/datetimepicker",

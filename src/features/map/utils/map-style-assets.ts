@@ -6,8 +6,8 @@ import GLYPHS_BOLD_GENERAL from '@/assets/maps/estilo/glyphs/Nunito-Bold/0-255.p
 import GLYPHS_BOLD_PUNCTUATION from '@/assets/maps/estilo/glyphs/Nunito-Bold/8192-8447.pbf';
 import GLYPHS_REGULAR_GENERAL from '@/assets/maps/estilo/glyphs/Nunito-Regular/0-255.pbf';
 import GLYPHS_REGULAR_PUNCTUATION from '@/assets/maps/estilo/glyphs/Nunito-Regular/8192-8447.pbf';
-import SPRITE_INDEX from '@/assets/maps/estilo/sprite.json';
 import SPRITE_INDEX_2X from '@/assets/maps/estilo/sprite-2x.json';
+import SPRITE_INDEX from '@/assets/maps/estilo/sprite.json';
 import MAP_STYLE from '@/assets/maps/estilo/style.json';
 
 /**

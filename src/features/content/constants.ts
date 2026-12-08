@@ -124,7 +124,7 @@ export const WETLAND_LABELS = {
   descriptionLabel: 'Descripción',
   descriptionPlaceholder: 'Describe el componente y su funcionamiento ecológico',
   photosCounter: (count: number, max: number) => `${count} de ${max} fotos`,
-  photosHint: 'Formatos jpg o png, máximo 10 MB cada una.',
+  photosHint: 'Elige de tu galería las fotos de este componente. JPG o PNG, hasta 10 MB cada una.',
   addPhoto: 'Agregar foto',
   removePhoto: 'Quitar foto',
   newPhotoBadge: 'Nueva',

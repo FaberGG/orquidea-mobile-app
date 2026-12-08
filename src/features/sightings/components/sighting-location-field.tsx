@@ -31,7 +31,7 @@ export function SightingLocationField({ value, onChange }: SightingLocationField
   const locate = async () => {
     setIsLocating(true);
     setError(null);
-    const result = await getCurrentLocation();
+    const result = await getCurrentLocation(SIGHTING_FORM_LABELS.locationPurpose);
     setIsLocating(false);
     if (result.status === 'located') onChange(result.coordinates);
     if (result.status === 'denied') setError(SIGHTINGS_MESSAGES.locationDenied);

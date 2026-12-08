@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TextField } from '@/components/ui/text-field';
+import { APP_CONFIG } from '@/config';
 import { Spacing } from '@/constants/theme';
 
 import { AUTH_LABELS } from '../constants';
@@ -16,6 +17,7 @@ import { getRegisterErrorMessage, useRegister } from '../hooks';
 import { registerSchema, type RegisterFormValues } from '../schemas';
 import { AuthFooter } from './auth-footer';
 import { AuthHeader } from './auth-header';
+import { LegalLinks } from './legal-links';
 
 const FIELD_ORDER = [
   'firstName',
@@ -44,10 +46,12 @@ export function RegisterScreen() {
     },
   });
   const registerMutation = useRegister();
+  const canReviewLegalDocuments = APP_CONFIG.legalSiteUrl !== null;
 
-  const onSubmit = handleSubmit(({ firstName, lastName, email, password }) =>
-    registerMutation.mutate({ firstName, lastName, email, password }),
-  );
+  const onSubmit = handleSubmit(({ firstName, lastName, email, password }) => {
+    if (!canReviewLegalDocuments) return;
+    registerMutation.mutate({ firstName, lastName, email, password });
+  });
 
   // El esquema produce un solo error por envío; se muestra una sola vez bajo el formulario.
   const fieldWithError = FIELD_ORDER.find((field) => errors[field]);
@@ -158,28 +162,26 @@ export function RegisterScreen() {
             />
           )}
         />
-        <Controller
-          control={control}
-          name="acceptTerms"
-          render={({ field: { onChange, value } }) => (
-            <Checkbox
-              isChecked={value}
-              onChange={onChange}
-              hasError={fieldWithError === 'acceptTerms'}
-              accessibilityLabel={`${AUTH_LABELS.acceptTermsPrefix}${AUTH_LABELS.termsAndConditions} y ${AUTH_LABELS.privacyPolicy}`}>
-              <ThemedText type="caption" themeColor="textMuted">
-                {AUTH_LABELS.acceptTermsPrefix}
-                <ThemedText type="captionBold" themeColor="primary">
-                  {AUTH_LABELS.termsAndConditions}
-                </ThemedText>
-                {' y '}
-                <ThemedText type="captionBold" themeColor="primary">
-                  {AUTH_LABELS.privacyPolicy}
-                </ThemedText>
-              </ThemedText>
-            </Checkbox>
+        <View>
+          <LegalLinks registration />
+          {canReviewLegalDocuments && (
+            <Controller
+              control={control}
+              name="acceptTerms"
+              render={({ field: { onChange, value } }) => (
+                <Checkbox
+                  isChecked={value}
+                  onChange={onChange}
+                  hasError={fieldWithError === 'acceptTerms'}
+                  accessibilityLabel={AUTH_LABELS.acceptTerms}>
+                  <ThemedText type="caption" themeColor="textSecondary">
+                    {AUTH_LABELS.acceptTerms}
+                  </ThemedText>
+                </Checkbox>
+              )}
+            />
           )}
-        />
+        </View>
       </View>
 
       {errorMessage !== undefined && <FormMessage message={errorMessage} />}
@@ -188,6 +190,7 @@ export function RegisterScreen() {
         label={AUTH_LABELS.registerButton}
         onPress={() => onSubmit()}
         isLoading={registerMutation.isPending}
+        disabled={!canReviewLegalDocuments}
       />
 
       <AuthFooter
