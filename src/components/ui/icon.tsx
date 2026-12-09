@@ -15,6 +15,7 @@ import {
   ChevronRight,
   CloudDownload,
   Droplets,
+  ExternalLink,
   Eye,
   EyeOff,
   Flashlight,
@@ -174,6 +175,7 @@ const ICONS = {
   visibility: Eye,
   visibilityOff: EyeOff,
   check: Check,
+  externalLink: ExternalLink,
   // Navegación principal (Figma: "Listar fichas")
   home: TablerHome,
   homeFilled: TablerHomeFilled,

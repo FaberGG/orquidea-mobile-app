@@ -100,12 +100,14 @@ export function AccountScreen() {
               title={AUTH_LABELS.accountTitle}
               subtitle={AUTH_LABELS.accountGuestSubtitle}
             />
-            <Button label={AUTH_LABELS.loginButtonGuest} onPress={() => router.push('/login')} />
-            <AuthFooter
-              question={AUTH_LABELS.noAccount}
-              linkLabel={AUTH_LABELS.registerLink}
-              onPress={() => router.push('/register')}
-            />
+            <View style={styles.guestActions}>
+              <Button label={AUTH_LABELS.loginButtonGuest} onPress={() => router.push('/login')} />
+              <AuthFooter
+                question={AUTH_LABELS.noAccount}
+                linkLabel={AUTH_LABELS.registerLink}
+                onPress={() => router.push('/register')}
+              />
+            </View>
           </>
         )}
         <LegalLinks />
@@ -132,6 +134,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.medium,
     padding: Spacing.three,
     gap: Spacing.one,
+  },
+  guestActions: {
+    gap: Spacing.two,
   },
   spacer: {
     flexGrow: 1,
