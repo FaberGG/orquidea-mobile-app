@@ -66,6 +66,7 @@ export const SIGHTING_FORM_LABELS = {
   photoChange: 'Cambiar foto',
   photoRemove: 'Quitar foto',
   photoHint: 'JPG, PNG · máx. 10 MB · opcional',
+  photoPurpose: 'Elige una foto de tu galería para acompañar el reporte.',
   classificationSection: 'Clasificación',
   kingdomLabel: 'Reino',
   vernacularName: 'Clasificación específica',
@@ -77,6 +78,8 @@ export const SIGHTING_FORM_LABELS = {
   locationSection: 'Ubicación',
   locationLabel: 'Lugar del avistamiento',
   useCurrentLocation: 'Usar mi ubicación actual',
+  locationPurpose:
+    'Usaremos tu ubicación para marcar dónde viste la especie. También puedes elegir un punto en el mapa o dejarlo vacío.',
   locating: 'Obteniendo ubicación…',
   removeLocation: 'Quitar ubicación',
   reviewNoteTitle: 'Revisión administrativa',

@@ -89,7 +89,7 @@ export function StationForm({
 
   const fillCurrentLocation = async () => {
     setIsLocating(true);
-    const result = await getCurrentLocation();
+    const result = await getCurrentLocation(STATION_LABELS.locationPurpose);
     setIsLocating(false);
     if (result.status === 'located') setCoordinates(result.coordinates);
     if (result.status === 'denied') setLocalError(STATION_MESSAGES.locationDenied);
@@ -124,6 +124,9 @@ export function StationForm({
       <StationScreenHeader title={title} />
 
       <FormSection title={STATION_LABELS.photoSection}>
+        <ThemedText type="caption" themeColor="textSecondary">
+          {STATION_LABELS.photoPurpose}
+        </ThemedText>
         <PhotoField photoUri={photoUri} onPress={() => void choosePhoto()} />
       </FormSection>
 

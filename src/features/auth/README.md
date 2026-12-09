@@ -85,4 +85,6 @@ muestran con su `mensaje`, que coincide con estos textos (ver [CODIGO §10](../.
 
 HU-2: el `409` siempre muestra el texto del criterio (el contrato documenta "El correo electrónico ya está registrado.").
 El Figma agrega **Confirmar contraseña** (solo se valida en la app; la API recibe una contraseña) y la casilla de
-**términos y política de privacidad** (consentimiento de la Ley 1581; aún no existen esos documentos, por eso no enlazan).
+**términos y política de privacidad**. El registro muestra ambos enlaces antes de solicitar la aceptación.
+En Perfil se ofrecen también las páginas de soporte y eliminación de cuenta. Los enlaces usan
+`EXPO_PUBLIC_WEB_BASE_URL` como base (SCRUM-89).

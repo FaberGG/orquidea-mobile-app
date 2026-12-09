@@ -92,7 +92,7 @@ function PickerContent({ value, onConfirm, onCancel }: Omit<MapLocationPickerPro
   const locate = async () => {
     setIsLocating(true);
     setLocationError(null);
-    const result = await getCurrentLocation();
+    const result = await getCurrentLocation(LOCATION_PICKER_LABELS.locationPurpose);
     setIsLocating(false);
     if (result.status === 'located') {
       setPoint(result.coordinates);

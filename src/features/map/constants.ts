@@ -18,6 +18,8 @@ export const MAP_LABELS = {
   noAssociatedSpecies: 'Esta estación todavía no tiene fichas asociadas.',
   currentLocation: 'Mi ubicación',
   requestLocation: 'Mostrar mi ubicación',
+  locationPurpose:
+    'Usaremos tu ubicación para orientarte en el mapa y mostrarte la estación más cercana.',
   locationDenied: 'Permite el acceso a tu ubicación para encontrar la estación más cercana.',
   locationUnavailable: 'No pudimos obtener tu ubicación. Comprueba que el GPS esté activo.',
   locationTrackingUnavailable:
@@ -137,6 +139,8 @@ export const LOCATION_PICKER_LABELS = {
   offlineMapUnavailable:
     'No pudimos abrir el mapa sin conexión. Usa tu ubicación por GPS o inténtalo con conexión.',
   useGps: 'USAR MI UBICACIÓN (GPS)',
+  locationPurpose:
+    'Usaremos el GPS para ubicar el punto en el mapa. Podrás moverlo antes de confirmar.',
   locating: 'Obteniendo ubicación…',
   locationDenied: 'Activa el permiso de ubicación para usar tu posición actual.',
   locationError: 'No pudimos obtener tu ubicación. Comprueba que el GPS esté activo.',
@@ -189,12 +193,15 @@ export const STATION_LABELS = {
   photoUpload: 'Subir fotografía',
   photoChange: 'Cambiar foto',
   photoHint: 'JPG, PNG · máx. 10 MB',
+  photoPurpose: 'Elige una foto de tu galería para identificar la estación.',
   locationSection: 'Ubicación',
   latitude: 'Latitud',
   longitude: 'Longitud',
   latitudePlaceholder: 'Ej. 2.459800',
   longitudePlaceholder: 'Ej. -76.611500',
   useCurrentLocation: 'Usar mi ubicación actual',
+  locationPurpose:
+    'Usaremos tu ubicación actual para rellenar las coordenadas de la estación. También puedes elegir el punto en el mapa.',
   locating: 'Obteniendo ubicación…',
   speciesSection: 'Fichas asociadas',
   speciesHint: 'Opcional. Elige las especies que se observan en esta estación.',

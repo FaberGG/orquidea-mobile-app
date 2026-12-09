@@ -11,6 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { getCurrentLocation } from '@/lib/location';
 import { usePermission } from '@/permissions';
 
 import { getNearestStation } from '../api';
@@ -101,16 +102,11 @@ export function MapScreen() {
     setIsLocating(true);
     setLocationMessage(null);
     try {
-      const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) {
-        setLocationMessage(MAP_LABELS.locationDenied);
-        return;
-      }
-
-      const { coords } = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
-      const coordinates = { latitude: coords.latitude, longitude: coords.longitude };
+      const result = await getCurrentLocation(MAP_LABELS.locationPurpose);
+      if (result.status === 'denied') setLocationMessage(MAP_LABELS.locationDenied);
+      if (result.status === 'error') setLocationMessage(MAP_LABELS.locationUnavailable);
+      if (result.status !== 'located') return;
+      const { coordinates } = result;
       setLocation(coordinates);
       const closest = getNearestStation(data.stations, coordinates);
       followsNearestStation.current = true;

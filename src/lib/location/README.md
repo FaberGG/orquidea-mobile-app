@@ -4,7 +4,8 @@
 
 | Archivo | Contenido |
 |---|---|
-| `get-current-location.ts` | `getCurrentLocation()`: pide permiso en primer plano y devuelve `located` (con `Coordinates`), `denied` o `error` |
+| `get-current-location.ts` | `getCurrentLocation(purpose)`: explica el propósito antes de pedir permiso en primer plano. Devuelve `located` (con `Coordinates`), `cancelled`, `denied` o `error` |
 
-La usan el lugar de un avistamiento (HU-18, `features/sightings`) y las coordenadas de una estación (HU-13,
-`features/map`). Quien llama muestra los mensajes al usuario.
+La usan el mapa, el selector de ubicación y los formularios de avistamientos y estaciones. Cada uno
+indica su propio propósito y muestra el mensaje correspondiente si el dispositivo deniega el permiso
+o no devuelve una posición.

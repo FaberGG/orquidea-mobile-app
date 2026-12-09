@@ -50,12 +50,13 @@ anterior.
 
 ## 2. Variables de entorno
 
-La app lee `EXPO_PUBLIC_API_URL` y `EXPO_PUBLIC_APP_ENV` (ver [`.env.example`](../../.env.example)). Copia
-`.env.example` a `.env.local` y ajusta los valores.
+Copia [`.env.example`](../../.env.example) a `.env.local` y ajusta `EXPO_PUBLIC_API_URL` y
+`EXPO_PUBLIC_APP_ENV`. `EXPO_PUBLIC_WEB_BASE_URL` indica el sitio público de Orquídea que abre la app
+desde el registro y Perfil.
 
 - Los valores `EXPO_PUBLIC_*` se **incrustan en el JavaScript al compilar**. En el APK standalone no se pueden
   cambiar después: si cambias `.env.local`, vuelve a compilar.
-- La URL debe ser alcanzable **desde el teléfono**: `localhost` no sirve. En el emulador usa `10.0.2.2`; en un
+- La API debe ser alcanzable **desde el teléfono**: `localhost` no sirve. En el emulador usa `10.0.2.2`; en un
   dispositivo físico, la IP de tu PC en la misma red (o el servidor desplegado).
 - No pongas secretos ahí: quedan visibles dentro del APK.
 
@@ -158,7 +159,10 @@ antes de compilar (o en la web de expo.dev → proyecto → Environment variable
 ```powershell
 npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://api.ejemplo.org --visibility plaintext
 npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_APP_ENV --value staging --visibility plaintext
+npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_WEB_BASE_URL --value https://orquidea-landing.vercel.app --visibility plaintext
 ```
+
+Configura también `EXPO_PUBLIC_WEB_BASE_URL` en el entorno de producción antes de compilar para publicación.
 
 ## 5. Problemas frecuentes
 

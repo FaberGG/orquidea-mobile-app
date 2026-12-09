@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
+import { Linking } from 'react-native';
 
+import { APP_CONFIG } from '@/config';
 import { ApiError, handleForbidden } from '@/lib/api';
 // El cliente HTTP lo llama ante un 401; la prueba lo invoca a mano porque `../api` está simulado.
 import { handleUnauthorized } from '@/lib/api/auth-interceptor';
@@ -89,6 +91,7 @@ describe('AccountScreen (HU-3)', () => {
 
   afterEach(() => {
     queryClient.clear();
+    jest.restoreAllMocks();
   });
 
   it('al visitante le ofrece iniciar sesión o registrarse', async () => {
@@ -103,6 +106,29 @@ describe('AccountScreen (HU-3)', () => {
 
     expect(await screen.findByText('María Solarte')).toBeTruthy();
     expect(screen.getByText('Rol: Superadministrador')).toBeTruthy();
+  });
+
+  it('ofrece los cuatro enlaces del sitio también a visitantes', async () => {
+    const siteUrl = 'https://orquidea.example/web';
+    jest.replaceProperty(APP_CONFIG, 'legalSiteUrl', siteUrl);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await renderAccount(null);
+
+    for (const name of [
+      AUTH_LABELS.privacyPolicy,
+      AUTH_LABELS.termsAndConditions,
+      AUTH_LABELS.support,
+      AUTH_LABELS.deleteAccountInformation,
+    ]) {
+      await fireEvent.press(screen.getByRole('link', { name }));
+    }
+
+    expect(openURL.mock.calls).toEqual([
+      [`${siteUrl}/privacidad`],
+      [`${siteUrl}/terminos`],
+      [`${siteUrl}/soporte`],
+      [`${siteUrl}/eliminar-cuenta`],
+    ]);
   });
 
   it('muestra el rol de un usuario registrado', async () => {

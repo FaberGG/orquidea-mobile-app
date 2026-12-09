@@ -15,6 +15,7 @@ import { getDeleteAccountErrorMessage, useDeleteAccount, useLogout, useSession }
 import { AuthFooter } from './auth-footer';
 import { AuthHeader } from './auth-header';
 import { DeleteAccountDialog } from './delete-account-dialog';
+import { LegalLinks } from './legal-links';
 import { countPendingAccountData } from '../utils/account-local-data';
 
 /**
@@ -107,6 +108,7 @@ export function AccountScreen() {
             />
           </>
         )}
+        <LegalLinks />
       </ScrollView>
     </ThemedView>
   );

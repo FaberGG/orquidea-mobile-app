@@ -96,6 +96,9 @@ export function SightingForm({ isSubmitting, errorMessage, onSubmit }: SightingF
       </View>
 
       <FormSection title={SIGHTING_FORM_LABELS.photoSection}>
+        <ThemedText type="caption" themeColor="textSecondary">
+          {SIGHTING_FORM_LABELS.photoPurpose}
+        </ThemedText>
         <SightingPhotoField
           photoUri={photo?.uri ?? null}
           onPick={() => void choosePhoto()}

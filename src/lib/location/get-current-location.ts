@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { Alert, Platform } from 'react-native';
 
 /** Posición en grados decimales (WGS84), como `decimalLatitude` / `decimalLongitude` de la API. */
 export type Coordinates = {
@@ -7,16 +8,37 @@ export type Coordinates = {
 };
 
 export type GetCurrentLocationResult =
-  { status: 'located'; coordinates: Coordinates } | { status: 'denied' } | { status: 'error' };
+  | { status: 'located'; coordinates: Coordinates }
+  | { status: 'cancelled' }
+  | { status: 'denied' }
+  | { status: 'error' };
 
-/**
- * Pide permiso de ubicación (solo en primer plano) y lee la posición actual (ADR-0013). La usan el lugar
- * de un avistamiento (HU-18) y las coordenadas de una estación (HU-13).
- */
-export async function getCurrentLocation(): Promise<GetCurrentLocationResult> {
+function confirmLocationUse(purpose: string): Promise<boolean> {
+  if (Platform.OS === 'web') return Promise.resolve(window.confirm(purpose));
+
+  return new Promise((resolve) => {
+    Alert.alert(
+      'Usar tu ubicación',
+      purpose,
+      [
+        { text: 'Cancelar', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Continuar', onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
+}
+
+/** Lee la posición en primer plano después de explicar el uso cuando falta el permiso (SCRUM-89). */
+export async function getCurrentLocation(purpose: string): Promise<GetCurrentLocationResult> {
   try {
-    const { granted } = await Location.requestForegroundPermissionsAsync();
-    if (!granted) return { status: 'denied' };
+    const permission = await Location.getForegroundPermissionsAsync();
+    if (!permission.granted) {
+      if (!permission.canAskAgain) return { status: 'denied' };
+      if (!(await confirmLocationUse(purpose))) return { status: 'cancelled' };
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) return { status: 'denied' };
+    }
     const { coords } = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });

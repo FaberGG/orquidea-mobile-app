@@ -260,7 +260,7 @@ export const SPECIES_FORM_LABELS = {
   photoUpload: 'Subir fotografías',
   photoAdd: 'Agregar',
   photoPrincipal: 'Principal',
-  photoHint: 'JPG, PNG · máx. 10 MB cada una',
+  photoHint: 'Elige de tu galería las fotos de la ficha. JPG o PNG, hasta 10 MB cada una.',
   photosOrderHint: 'La primera foto es la principal del listado.',
   photosCounter: (count: number, max: number) => `${count}/${max}`,
   photoNumber: (position: number) => `Foto ${position}`,

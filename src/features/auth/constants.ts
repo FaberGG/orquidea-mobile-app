@@ -65,9 +65,17 @@ export const AUTH_LABELS = {
   lastNameLabel: 'Apellido',
   lastNamePlaceholder: 'Ingresa tu apellido',
   confirmPasswordLabel: 'Confirmar contraseña',
-  acceptTermsPrefix: 'Aceptar ',
-  termsAndConditions: 'términos y condiciones',
-  privacyPolicy: 'política de privacidad',
+  acceptTerms:
+    'Acepto los términos y condiciones y autorizo el tratamiento de mis datos personales según la política de privacidad.',
+  termsAndConditions: 'Términos y condiciones',
+  privacyPolicy: 'Política de privacidad',
+  legalSection: 'Información legal y soporte',
+  support: 'Soporte',
+  deleteAccountInformation: 'Información para eliminar mi cuenta',
+  legalLinksUnavailable: 'Los enlaces del sitio estarán disponibles cuando se publique.',
+  registrationUnavailable:
+    'El registro estará disponible cuando se publiquen los documentos legales.',
+  legalLinkError: 'No pudimos abrir esta página. Inténtalo de nuevo.',
   // HU-2 CA1–CA4: "Clic en el botón REGISTRARME."
   registerButton: 'REGISTRARME',
   hasAccount: '¿Ya tienes una cuenta?',
