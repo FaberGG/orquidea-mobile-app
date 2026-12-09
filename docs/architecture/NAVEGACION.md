@@ -4,21 +4,31 @@ La navegación usa **Expo Router** (rutas basadas en archivos dentro de `src/app
 **rutas protegidas** (`Stack.Protected` con la prop `guard`, disponible desde SDK 53).
 Referencia: <https://docs.expo.dev/router/advanced/authentication/>
 
-## 1. Árbol de rutas propuesto (Sprint 1)
+## 1. Árbol de rutas
 
 ```
 src/app/
 ├── _layout.tsx                     Providers globales + Stack raíz con guards
 │
-├── (tabs)/                         Shell principal — TODOS los roles (incluido visitante)
-│   ├── _layout.tsx                 Tabs nativas
-│   ├── index.tsx                   /            Inicio (opciones según rol — HU-1 CA1)
-│   ├── species/
-│   │   └── index.tsx               /species     Listado por categoría (HU-10)
-│   └── account.tsx                 /account     Visitante: CTA login/registro · Logueado: perfil + cerrar sesión (HU-3)
+├── (drawer)/                       Menú lateral — TODOS los roles (incluido visitante)
+│   ├── _layout.tsx                 Drawer (AppDrawerLayout de @/features/navigation)
+│   └── (tabs)/                     Barra inferior — mismas 4 pestañas para todos los roles
+│       ├── _layout.tsx             Tabs con TabBar y AppHeader propios (Figma: "Listar fichas")
+│       ├── index.tsx               /            Inicio: listado de fichas taxonómicas (HU-10)
+│       ├── community.tsx           /community   Comunidad: avistamientos (HU-18, HU-19, HU-20)
+│       ├── map.tsx                 /map         Mapas: mapa del sendero (HU-12, HU-13)
+│       ├── account.tsx             /account     Usuario: visitante → iniciar sesión · con sesión → datos, rol y cerrar sesión (HU-3)
 │
 ├── species/
-│   └── [id].tsx                    /species/:id Detalle de ficha (todos) + acciones admin vía <Can> (HU-8, HU-9)
+│   └── [taxonID].tsx               /species/:taxonID Detalle de ficha (todos) + acciones admin vía <Can> (HU-8, HU-9)
+│
+├── sightings/
+│   ├── new.tsx                     /sightings/new    HU-18 · guard: can('sightings:create') → usuario registrado, admin y superadmin
+│   └── photo.tsx                   /sightings/photo  Foto de un reporte con zoom (todos) · modal transparente
+├── stations/
+│   ├── index.tsx                   /stations       Estaciones del sendero (todos) · provisional desde el menú lateral
+│   └── [id].tsx                    /stations/:id   "Ver estación" (todos) + Editar/ELIMINAR vía <Can> (HU-13)
+├── qr.tsx                           /qr          Escáner QR público de fichas (HE-04, HU-11)
 │
 ├── (auth)/                         guard: SIN sesión
 │   ├── _layout.tsx
@@ -31,23 +41,44 @@ src/app/
     ├── _layout.tsx                 Stack; anida guard de superadmin para admins/
     ├── species/
     │   ├── new.tsx                 /species/new         HU-7
-    │   └── [id]/edit.tsx           /species/:id/edit    HU-8
-    └── admins/                     guard: can('admins:read') → solo superadmin
-        ├── index.tsx               /admins              Listado (HU-5) — bloqueado: falta endpoint (docs/api B2)
-        ├── new.tsx                 /admins/new          HU-4
-        └── [id].tsx                /admins/:id          Editar / revocar (HU-5)
+    │   └── [taxonID]/edit.tsx      /species/:taxonID/edit    HU-8
+    ├── announcements/
+    │   ├── new.tsx                 /announcements/new        HU-16 (announcements:publish), botón "+" de Anuncios
+    │   └── [id]/edit.tsx           /announcements/:id/edit   SCRUM-71 (announcements:manage), botón EDITAR de cada anuncio
+    ├── stations/
+    │   ├── new.tsx                 /stations/new        HU-13 (stations:manage)
+    │   └── [id]/edit.tsx           /stations/:id/edit   HU-13 (stations:manage)
+    └── admins/                     /admins, gestión HE-2 (solo superadmin, Stack.Protected en el layout raíz)
 ```
 
 > Los grupos `( )` no agregan segmentos a la URL. Expo Router prioriza rutas estáticas
-> (`/species/new`) sobre dinámicas (`/species/[id]`), por lo que no colisionan.
+> (`/species/new`) sobre dinámicas (`/species/[taxonID]`), por lo que no colisionan.
+
+### Barra inferior y menú lateral
+
+| Lugar | Contenido | Acceso |
+|---|---|---|
+| Barra inferior | Inicio · Comunidad · Mapas · Usuario | Todos los roles (las pestañas no cambian con el rol) |
+| Encabezado de las pestañas | Botón de menú (abre el menú lateral); acción opcional a la derecha (p. ej. buscar en Inicio) | Todos |
+| Inicio | Acción **Escanear QR** junto a Crear ficha | Todos |
+| Menú lateral: identidad | Usuario: iniciales, nombre, correo y rol (lleva a `/account`). Visitante: botón **INICIAR SESIÓN** | Todos |
+| Menú lateral: Gestión de contenido | **Nueva ficha** y **Publicar anuncio** según permisos; **Escanear QR** para todos. La gestión de anuncios (antes "Gestionar anuncios") vive en la propia lista de Anuncios (SCRUM-71) | Según acción |
+| Menú lateral: Humedal | Componentes del humedal (HU-14), **Estaciones del sendero** (HU-13, `/stations`; provisional hasta que el mapa HU-12 sea la entrada), Anuncios (HU-17) abre `/announcements`, Contenido sin conexión (HU-21) abre `/offline-downloads` | Todos |
+| Menú lateral: Administración | Gestionar cuentas abre `/admins`; creación HU-4 y gestión HU-5 | `<Can permission="admins:read">` |
+
+Lo que depende del rol dentro de cada pestaña se resuelve con `<Can>` en la propia pantalla
+(p. ej. **Crear ficha** en Inicio, revisar reportes en Comunidad, gestionar estaciones en Mapas).
+Comunidad muestra el título y la campana de anuncios (sin destino hasta HU-17) en el encabezado.
+Los destinos del menú marcados *Próximamente* se enlazan cuando exista su ruta.
 
 ## 2. Guards en el layout raíz (esquema)
 
 ```tsx
 // src/app/_layout.tsx — esquema ilustrativo, no definitivo
 <Stack>
-  <Stack.Screen name="(tabs)" />
-  <Stack.Screen name="species/[id]" />
+  <Stack.Screen name="(drawer)" />
+  <Stack.Screen name="qr" />
+  <Stack.Screen name="species/[taxonID]" />
 
   <Stack.Protected guard={!isAuthenticated}>
     <Stack.Screen name="(auth)" />
@@ -72,7 +103,11 @@ permanece visible para evitar parpadeos entre estados de visitante y logueado.
 | Contraseña restablecida (HU-1.1) | Redirige a `/login` |
 | Token vencido (`401` en una petición autenticada) | Se borra el token y la sesión pasa a visitante; los guards redirigen |
 | Cerrar sesión (HU-3) | Se limpia sesión y caché; se va a `/` como visitante |
+| Abrir escáner desde Inicio o el menú (HU-11) | Navega a `/qr` sin iniciar sesión; al validar un código consulta y abre `/species/:taxonID` |
+| Cerrar escáner sin ficha | Vuelve a la pantalla anterior; si se abrió como ruta inicial, vuelve a `/` |
 | Visitante abre `/species/new` por deep link | El guard lo impide y redirige a la ruta disponible |
+| Visitante toca el botón de reportar en Comunidad | Aviso de que debe iniciar sesión → `/login` |
+| Reporte enviado (HU-18 CA1) | El formulario muestra la confirmación y vuelve a Comunidad |
 | Rol revocado mientras navega (HU-5 CA2) | Al recibir `403` o refrescar `/me`, los guards se reevalúan |
 
 ## 4. Reglas
@@ -85,3 +120,4 @@ permanece visible para evitar parpadeos entre estados de visitante y logueado.
   export { LoginScreen as default } from '@/features/auth';
   ```
 - Cualquier cambio en el árbol de rutas debe reflejarse en este documento.
+- `/qr` es una pantalla interna; el payload QR no promete abrir la app desde un lector externo ni con la app cerrada.

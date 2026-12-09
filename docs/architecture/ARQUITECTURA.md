@@ -21,7 +21,7 @@
 ```
 src/
 ├── app/            Capa de RUTAS        Expo Router: layouts, guards, pantallas delgadas
-├── features/       Capa de DOMINIO      auth · admins · species · (map, content, sightings… en sprints futuros)
+├── features/       Capa de DOMINIO      auth · admins · species · navigation (shell) · map · sightings · (content… en sprints futuros)
 │   └── <feature>/
 │       ├── api/          llamadas HTTP del dominio + mapeo DTO ⇄ modelo
 │       ├── components/   componentes y pantallas propias del dominio
@@ -33,7 +33,7 @@ src/
 ├── permissions/    Roles, matriz de permisos, <Can/>, usePermission
 ├── providers/      Composición de providers (sesión, caché de servidor, tema)
 ├── components/     UI compartida y agnóstica del dominio (ui/, layout/, feedback/)
-├── lib/            Infraestructura: api/ (cliente HTTP), storage/ (almacenamiento seguro), query/
+├── lib/            Infraestructura: api/ (cliente HTTP), storage/ (almacenamiento seguro), query/, offline/
 ├── hooks/          Hooks transversales (tema, conectividad, etc.)
 ├── config/         Lectura/validación de variables de entorno
 ├── constants/      Tokens de diseño (tema) y constantes globales
@@ -112,6 +112,7 @@ API REST
 | Tipo | Dónde | Herramienta |
 |---|---|---|
 | Datos de la API (fichas, admins…) | Caché de servidor | TanStack Query (ver ADR-0003) |
+| Copia offline de datos públicos (fichas, estaciones) y fotos | Dispositivo | `@/lib/offline` + `features/offline` (ver ADR-0017 y [OFFLINE.md](OFFLINE.md)) |
 | Sesión (usuario, rol, token) | `features/auth` + `providers/` | React Context + SecureStore |
 | Estado de formulario | Componente | React Hook Form + Zod (ver ADR-0004) |
 | Estado de UI efímero | Componente | `useState` |
@@ -122,9 +123,10 @@ No se introduce un store global (Redux/Zustand) salvo necesidad demostrada y ADR
 
 La estructura anticipa las épicas futuras sin implementarlas:
 
-- **HE-04 (QR)** → `features/qr/` + ruta que resuelve un código a `species/[id]`.
+- **HE-04 (QR)** → `features/qr/` + ruta que resuelve un código a `species/[taxonID]`.
 - **HE-05 (mapa)** → `features/map/`.
 - **HE-06 (contenido)** → `features/content/`.
 - **HE-07 (avistamientos)** → `features/sightings/`.
-- **HE-08 (offline)** → persistencia de la caché de servidor y cola de sincronización en `lib/`; por eso
-  todo acceso a datos debe pasar por hooks de query desde el Sprint 1.
+- **HE-08 (offline)** → ✅ base implementada en SCRUM-63: persistencia de la caché (`lib/offline`), fuentes
+  offline por feature (`features/offline`) y fotos en disco. El mapa (SCRUM-68) y la cola de reportes
+  (SCRUM-70) se apoyan en ella; ver [OFFLINE.md](OFFLINE.md).

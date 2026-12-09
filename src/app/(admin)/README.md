@@ -1,19 +1,23 @@
-# src/app/(admin)/ — Rutas de gestión
+# src/app/(admin)/ — Gestión de contenido
 
-**Acceso:** administrador y superadministrador. Protegido en el layout raíz con
-`<Stack.Protected guard={can('species:create')}>`.
+**Acceso:** administrador y superadministrador. La raíz (`src/app/_layout.tsx`) la protege con
+`Stack.Protected guard={usePermission('species:create')}`; el visitante y el usuario registrado no la ven
+ni pueden abrirla por enlace.
 
-**Responsabilidad:** pantallas que **solo** tienen sentido para roles de gestión (formularios de creación y
-edición, administración de cuentas). Las acciones sobre pantallas compartidas (p. ej. botón Eliminar en el
-detalle de una ficha) **no** van aquí: se muestran con `<Can>` en la pantalla común.
+**Responsabilidad:** formularios de creación y edición. Las pantallas viven en las features; aquí solo
+se declaran las rutas.
 
-| Directorio / archivo | Acceso | Contenido |
-|---|---|---|
-| `_layout.tsx` | admin+ | Stack; anida `Stack.Protected` con `can('admins:read')` para `admins/` |
-| [`species/`](species/README.md) | admin+ | Crear y editar fichas (HU-7, HU-8) |
-| [`admins/`](admins/README.md) | solo superadmin | Gestión de administradores (HU-4, HU-5) |
+| Archivo | URL | Pantalla | HU | Estado |
+|---|---|---|---|---|
+| `_layout.tsx` | — | Stack sin encabezado (las pantallas dibujan el suyo) | — | ✅ |
+| [`species/new.tsx`](species/README.md) | `/species/new` | `SpeciesCreateScreen` | HU-7 | ✅ |
+| [`species/[taxonID]/edit.tsx`](species/README.md) | `/species/:taxonID/edit` | `SpeciesEditScreen` | HU-8 | ✅ |
+| `announcements/new.tsx` | `/announcements/new` | `PublishAnnouncementScreen` (`@/features/content`) | HU-16 | ✅ |
+| `announcements/[id]/edit.tsx` | `/announcements/:id/edit` | `EditAnnouncementScreen` (`@/features/content`), con `announcements:manage`. Se abre con **EDITAR** en la lista de Anuncios | SCRUM-71 | ✅ |
+| `wetland/new.tsx` | `/wetland/new` | `CreateWetlandComponentScreen` (`@/features/content`), con `content:manage` | HU-25 | ✅ |
+| `wetland/[type]/edit.tsx` | `/wetland/:type/edit` | `EditWetlandComponentScreen` (`@/features/content`), con `content:manage` | HU-15 | ✅ |
+| `stations/new.tsx` | `/stations/new` | `StationCreateScreen` (`@/features/map`), con `stations:manage` | HU-13 | ✅ (contrato inferido) |
+| `stations/[id]/edit.tsx` | `/stations/:id/edit` | `StationEditScreen` (`@/features/map`), con `stations:manage` | HU-13 | ✅ (contrato inferido) |
 
-El grupo `(admin)` no agrega segmento a la URL. El nombre del grupo indica el tipo de acceso, no un "panel aparte".
-
-> Ocultar estas rutas en la UI no es seguridad: la API valida cada petición (ver
-> [ROLES-Y-PERMISOS](../../../docs/architecture/ROLES-Y-PERMISOS.md)).
+La HE-2 se implementa bajo [`(drawer)/(tabs)/admins/`](../(drawer)/(tabs)/admins/README.md) para conservar
+el menú y las cuatro opciones inferiores del layout compartido.

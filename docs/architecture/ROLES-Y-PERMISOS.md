@@ -55,12 +55,21 @@ Los permisos se nombran `recurso:acción` en inglés.
 | `species:create` | Crear ficha | HU-7 | — | — | ✔ | ✔ |
 | `species:update` | Editar ficha | HU-8 | — | — | ✔ | ✔ |
 | `species:delete` | Eliminar ficha | HU-9 | — | — | ✔ | ✔ |
+| `species:download-qr` | Ver, guardar o compartir el QR PNG de la ficha | HU-11 | — | — | ✔ | ✔ |
 | `admins:read` | Ver listado de administradores | HU-5 | — | — | — | ✔ |
 | `admins:create` | Crear administrador | HU-4 | — | — | — | ✔ |
 | `admins:update` | Editar / revocar administrador | HU-5 | — | — | — | ✔ |
+| `announcements:publish` | Publicar anuncios e información educativa | HU-16 | — | — | ✔ | ✔ |
+| `announcements:manage` | En la lista de anuncios: ver también los ocultos y vencidos, editar prioridad, vigencia y textos, y ocultar o mostrar | HU-23, HU-24 (SCRUM-71) | — | — | ✔ | ✔ |
+| `content:manage` | Editar el texto y las fotos de los componentes del humedal | HU-15 | — | — | ✔ | ✔ |
+| `sightings:create` | Crear un reporte de avistamiento (HU-18 v2.0: también administrador y superadministrador) | HU-18 | — | ✔ | ✔ | ✔ |
+| `sightings:review` | Revisar la cola de reportes y aprobarlos o rechazarlos | HU-19 | — | — | ✔ | ✔ |
+| `stations:manage` | Crear, editar y eliminar estaciones del sendero | HU-13 | — | — | ✔ | ✔ |
 
-Permisos previstos para sprints futuros (no implementar aún): `sightings:create` (user+),
-`sightings:review` (admin+), `map:manage`, `content:manage`, `announcements:publish` (admin+).
+El foro de avistamientos (HU-20) y las estaciones (listado y "Ver estación", HU-13) son públicos y no
+necesitan permiso. `stations:manage` reemplaza al `map:manage` que se había previsto para HE-05.
+
+`auth:login` es **no heredable**: solo lo tiene el visitante.
 
 > Al agregar un permiso: actualizar esta tabla **y** la matriz en `src/permissions/` en el mismo PR.
 

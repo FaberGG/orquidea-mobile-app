@@ -3,19 +3,25 @@
 **Responsabilidad:** componer en un solo lugar los providers de React que envuelven toda la app, en el orden
 correcto, para que `src/app/_layout.tsx` solo tenga que montar `<AppProviders>`.
 
-## Contenido previsto
+## Contenido
 
 | Archivo | Contenido |
 |---|---|
 | `app-providers.tsx` | Composición de providers |
+| `navigation-theme.ts` | Tema de React Navigation con los colores de la app (sin fondos grises entre pantallas) |
 | `index.ts` | Exporta `AppProviders` |
 
-Orden previsto (de afuera hacia adentro):
+Orden (de afuera hacia adentro):
 
-1. `SafeAreaProvider` / `GestureHandlerRootView`
-2. `QueryClientProvider` (`@/lib/query`)
+1. `SafeAreaProvider`: lo monta Expo Router; `GestureHandlerRootView` se agregará cuando se use
+2. `PersistQueryClientProvider` (`@/lib/query` + `queryPersistOptions` de `@/lib/offline`, ADR-0017): caché de
+   servidor con las queries offline guardadas en el dispositivo. Dentro se montan `<OfflineSync />` y
+   `<ConnectivityNotice />` (`@/features/offline`, dentro de `ToastProvider`), y `<OfflineMapPreload />`
+   (`@/features/map`, SCRUM-85), que deja copiado el mapa base offline al abrir la app. Antes, a nivel de módulo, se
+   llaman `connectOnlineManager()`, `connectFocusManager()`, `configureOfflineQueries(queryClient)` y
+   `watchBackendReachability(queryClient)`
 3. `SessionProvider` (`@/features/auth`)
-4. Provider de rol para `@/permissions` (conecta la sesión con los permisos)
+4. `SessionRoleProvider` → `RoleProvider` de `@/permissions` con el rol de la sesión
 5. `ThemeProvider` (tema claro/oscuro de navegación)
 
 ## Reglas

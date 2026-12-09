@@ -9,18 +9,20 @@
 
 | HU | Descripción | Pantalla |
 |---|---|---|
-| HU-4 | Crear administrador | `CreateAdminScreen` |
-| HU-5 | Editar, inhabilitar o revocar administrador | `AdminListScreen` ⛔, `EditAdminScreen` |
+| HU-4 | Crear administrador | `CreateAdminScreen` ✅ |
+| HU-5 | Editar, inhabilitar o revocar administrador | `AdminListScreen` y `EditAdminScreen` ✅ |
 
-⛔ **Bloqueado en parte:** la API no tiene endpoints para listar ni consultar administradores
-([docs/api B2](../../../docs/api/README.md#5-brechas-con-las-historias-de-usuario)). Editar y revocar existen, pero no
-hay de dónde obtener el listado ni los datos actuales del administrador.
+El backend ya permite listar administradores. No tiene consulta individual, por lo que el detalle se
+obtiene del listado. La app conserva estados de carga, error y lista vacía.
+
+El menú lateral abre `/admins` dentro del layout compartido. Solo se muestran cuentas devueltas por la API.
+`POST /api/administradores/registrarAdmin` crea solo `ADMINISTRADOR`, según el backend actual.
 
 ## Contenido previsto
 
 | Carpeta | Contenido |
 |---|---|
-| [`api/`](api/README.md) | `admins.api.ts`: `createAdmin`, `updateAdmin`, `revokeAdmin` (+ `listAdmins`, `getAdmin` cuando existan) |
+| [`api/`](api/README.md) | `admins.api.ts`: `createAdmin`, `listAdmins`, `getAdmin`, `updateAdmin`, `revokeAdmin` |
 | [`components/`](components/README.md) | Pantallas, `AdminForm`, `AdminListItem`, diálogo de confirmación de revocación |
 | [`hooks/`](hooks/README.md) | `useAdmins`, `useAdmin`, `useCreateAdmin`, `useUpdateAdmin`, `useRevokeAdmin` |
 | [`schemas/`](schemas/README.md) | `admin.schema.ts` |
@@ -45,5 +47,6 @@ muestran con su `mensaje`, que coincide con estos textos (ver [CODIGO §10](../.
 |---|---|
 | HU-4 límite alcanzado | `Has alcanzado el número de administradores configurado. Contacta al equipo de desarrollo si necesitas ampliarlo.` |
 | HU-4 correo registrado | `Este correo ya está registrado.` |
+| HU-4 contraseña insegura (CA4, v2.0) | `La contraseña debe tener mínimo 8 caracteres e incluir al menos una mayúscula, una minúscula y un número.` (se valida antes de enviar y la API responde `400` con el mismo texto) |
 | HU-5 edición exitosa | `Los cambios se guardaron correctamente.` |
 | HU-5 autorrevocación del único superadmin | `No puedes revocar el único superadministrador de la plataforma.` |

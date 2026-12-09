@@ -5,10 +5,12 @@
 
 | Carpeta | Contenido |
 |---|---|
-| `images/` | Ícono de la app, splash, íconos adaptativos de Android, imágenes de la UI |
+| `brand/` | Maestro vectorial, paleta y recursos para App Store y Google Play |
+| `images/` | Ícono de la app, splash, íconos adaptativos de Android, imágenes de la UI. `brand-logo.png` / `brand-logo-dark.png` (`@2x`, `@3x`): símbolo recortado para el inicio de sesión (claro desde el maestro a color, oscuro desde el negativo sin fondo) |
 | `images/tabIcons/` | Íconos de las pestañas (`@2x`, `@3x`) |
 | `expo.icon/` | Ícono de iOS (formato Icon Composer) |
 | `fonts/` | Previsto: tipografías propias si el diseño las define (cargar con `expo-font`) |
+| `maps/` | SCRUM-84: `humedal-ilustracion.png`, ilustración del humedal (SCRUM-83, 480 × 480 px, transparente; esquinas en `WETLAND_ILLUSTRATION`). SCRUM-85: `popayan-z14.pmtiles`, mapa base offline de Popayán (~1,3 MB). No se edita a mano: se regenera con `npm run maps:build` (`scripts/maps/README.md`) y se reemplaza el archivo |
 
 ## Reglas
 

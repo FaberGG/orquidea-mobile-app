@@ -27,5 +27,14 @@ se reemplazan con uno nuevo.
 | [0006](0006-almacenamiento-seguro-de-sesion.md) | Sesión en expo-secure-store | Propuesto |
 | [0007](0007-herramientas-de-calidad.md) | ESLint, Prettier, husky, commitlint y GitHub Actions | Reemplazado parcialmente por 0008 |
 | [0008](0008-sin-validaciones-al-hacer-commit.md) | Sin validaciones al hacer commit; la calidad se verifica en el PR | Aceptado |
+| [0009](0009-tipografia-nunito-e-iconos-expo-symbols.md) | Tipografía Nunito e íconos con expo-symbols | Íconos reemplazados por 0010 |
+| [0010](0010-iconos-lucide.md) | Íconos con Lucide | Aceptado |
+| [0011](0011-seleccion-de-fotos-expo-image-picker.md) | Selección de fotos con expo-image-picker | Aceptado |
+| [0012](0012-subida-de-fotos-con-expo-file-system.md) | Subida de fotos con expo-file-system | Aceptado |
+| [0013](0013-ubicacion-con-expo-location.md) | Lugar del avistamiento con expo-location | Aceptado |
+| [0015](0015-escaneo-qr-y-conectividad.md) | Escaneo QR de fichas y conectividad | Aceptado |
+| [0016](0016-exportar-qr-desde-la-app.md) | Obtener y compartir el PNG QR desde el detalle administrativo | Aceptado |
+| [0017](0017-persistencia-offline.md) | Persistencia offline: caché guardada, conectividad global y fotos en disco (reemplaza parcialmente 0015) | Aceptado |
+| [0018](0018-mapa-con-maplibre-y-openfreemap.md) | Mapa con MapLibre y OpenFreeMap (sin Google Maps) | Aceptado |
 
 Los ADR *Propuestos* se aceptan (o se modifican) al ejecutar la tarea del Sprint 1 que instala la dependencia.

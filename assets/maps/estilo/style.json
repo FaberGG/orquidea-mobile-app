@@ -1,0 +1,492 @@
+{
+  "version": 8,
+  "name": "Orquídea — La Orquídea",
+  "metadata": {
+    "orquidea:version": "1.0.0",
+    "orquidea:descripcion": "Estilo único para OpenFreeMap y el PMTiles de Popayán (esquema OpenMapTiles). Placeholders: __TILES_URL__ y __ASSETS_URL__."
+  },
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "__TILES_URL__",
+      "maxzoom": 14,
+      "attribution": "© OpenStreetMap contributors · © OpenMapTiles"
+    }
+  },
+  "glyphs": "__ASSETS_URL__/glyphs/{fontstack}/{range}.pbf",
+  "sprite": "__ASSETS_URL__/sprite",
+  "layers": [
+    {
+      "id": "fondo",
+      "type": "background",
+      "paint": {
+        "background-color": "#F2F4F1"
+      }
+    },
+    {
+      "id": "cobertura-bosque",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": ["==", ["get", "class"], "wood"],
+      "paint": {
+        "fill-color": "#C2DCC9"
+      }
+    },
+    {
+      "id": "cobertura-pasto",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": ["in", ["get", "class"], ["literal", ["grass", "farmland"]]],
+      "paint": {
+        "fill-color": "#DCEBDD"
+      }
+    },
+    {
+      "id": "cobertura-humedal",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": ["==", ["get", "class"], "wetland"],
+      "paint": {
+        "fill-color": "#BFE0D6"
+      }
+    },
+    {
+      "id": "uso-residencial",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        ["get", "class"],
+        [
+          "literal",
+          ["residential", "neighbourhood", "commercial", "retail", "industrial", "garages"]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#EAEDEA"
+      }
+    },
+    {
+      "id": "uso-institucional",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        ["get", "class"],
+        [
+          "literal",
+          ["school", "college", "university", "kindergarten", "hospital", "library", "education"]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#E8E9E1"
+      }
+    },
+    {
+      "id": "uso-verde",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "filter": [
+        "in",
+        ["get", "class"],
+        ["literal", ["pitch", "playground", "stadium", "recreation_ground", "cemetery"]]
+      ],
+      "paint": {
+        "fill-color": "#D3E8D5"
+      }
+    },
+    {
+      "id": "parque-relleno",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "paint": {
+        "fill-color": "#B3D2C9",
+        "fill-opacity": 0.5
+      }
+    },
+    {
+      "id": "parque-borde",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "paint": {
+        "line-color": "#5C9F8A",
+        "line-width": 1,
+        "line-dasharray": [3, 2],
+        "line-opacity": 0.8
+      }
+    },
+    {
+      "id": "agua",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#A9D1E5"
+      }
+    },
+    {
+      "id": "agua-linea",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#A9D1E5",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6, 18, 6]
+      }
+    },
+    {
+      "id": "pista-aeropuerto",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "aeroway",
+      "filter": ["in", ["get", "class"], ["literal", ["runway", "taxiway"]]],
+      "paint": {
+        "line-color": "#D5D8D5",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 16, 8]
+      }
+    },
+    {
+      "id": "edificio",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 13,
+      "paint": {
+        "fill-color": "#E0DED8",
+        "fill-outline-color": "#CFCBC2"
+      }
+    },
+    {
+      "id": "via-menor-borde",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["minor", "service"]]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#D9DDD9",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 14, 2.6, 18, 11]
+      }
+    },
+    {
+      "id": "via-menor",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["minor", "service"]]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1.8, 18, 9]
+      }
+    },
+    {
+      "id": "via-principal-borde",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "in",
+        ["get", "class"],
+        ["literal", ["tertiary", "secondary", "primary", "trunk", "motorway"]]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#D9C79A",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 14, 5.6, 18, 15]
+      }
+    },
+    {
+      "id": "via-principal",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "in",
+        ["get", "class"],
+        ["literal", ["tertiary", "secondary", "primary", "trunk", "motorway"]]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          ["get", "class"],
+          ["tertiary"],
+          "#FFFFFF",
+          ["secondary"],
+          "#FBEFC7",
+          "#F7E3A8"
+        ],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 14, 4, 18, 12]
+      }
+    },
+    {
+      "id": "sendero-borde",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["path", "track"]]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-opacity": 0.8,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.6, 16, 3.4, 18, 5]
+      }
+    },
+    {
+      "id": "sendero-osm",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["path", "track"]]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#8A6E4B",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.8, 16, 1.8, 18, 3],
+        "line-dasharray": [2, 1.5]
+      }
+    },
+    {
+      "id": "etiqueta-agua",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "minzoom": 10,
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 11, 16, 14],
+        "text-letter-spacing": 0.12,
+        "text-max-width": 7
+      },
+      "paint": {
+        "text-color": "#2F6F8F",
+        "text-halo-color": "#E4F1F8",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "etiqueta-rio",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "minzoom": 12,
+      "filter": ["has", "name"],
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10, 16, 12],
+        "text-letter-spacing": 0.1
+      },
+      "paint": {
+        "text-color": "#2F6F8F",
+        "text-halo-color": "#E4F1F8",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "etiqueta-parque",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "minzoom": 11,
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 16, 13],
+        "text-max-width": 8,
+        "text-padding": 4
+      },
+      "paint": {
+        "text-color": "#084F39",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "etiqueta-via",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "minzoom": 14,
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10, 18, 13]
+      },
+      "paint": {
+        "text-color": "#3D514B",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "icono-poi",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 15,
+      "filter": [
+        "in",
+        ["get", "class"],
+        [
+          "literal",
+          [
+            "hospital",
+            "pharmacy",
+            "school",
+            "park",
+            "parking",
+            "restaurant",
+            "lodging",
+            "fuel",
+            "police",
+            "playground"
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": ["get", "class"],
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 15, 0.75, 18, 1],
+        "icon-allow-overlap": false,
+        "text-field": ["step", ["zoom"], "", 16, ["coalesce", ["get", "name:es"], ["get", "name"]]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": 10,
+        "text-anchor": "top",
+        "text-offset": [0, 1.1],
+        "text-max-width": 7,
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#3D514B",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "etiqueta-pico",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "mountain_peak",
+      "minzoom": 11,
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": 11,
+        "text-max-width": 7
+      },
+      "paint": {
+        "text-color": "#60766F",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "etiqueta-aeropuerto",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "aerodrome_label",
+      "minzoom": 11,
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": 11,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#60766F",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "etiqueta-barrio",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 13,
+      "filter": ["in", ["get", "class"], ["literal", ["neighbourhood", "isolated_dwelling"]]],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 17, 13],
+        "text-max-width": 7
+      },
+      "paint": {
+        "text-color": "#60766F",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.4
+      }
+    },
+    {
+      "id": "etiqueta-caserio",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 11,
+      "filter": ["in", ["get", "class"], ["literal", ["hamlet", "village"]]],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 16, 13],
+        "text-max-width": 7
+      },
+      "paint": {
+        "text-color": "#293D37",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "etiqueta-ciudad",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 6,
+      "filter": ["in", ["get", "class"], ["literal", ["city", "town"]]],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]],
+        "text-font": ["Nunito-Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 12, 17, 16, 22],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#293D37",
+        "text-halo-color": "#F7F8F8",
+        "text-halo-width": 1.8
+      }
+    }
+  ]
+}

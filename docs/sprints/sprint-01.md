@@ -15,13 +15,13 @@ Deben terminarse primero, en este orden. Son las únicas que tocan configuració
 | T0.1 | Eliminar el código de demostración de la plantilla (`explore.tsx`, `hint-row`, `web-badge`, `animated-icon`, script `reset-project`, imágenes de ejemplo) y ajustar `name`/`slug` en `app.json` | `chore/issue-1-limpiar-plantilla` | `src/`, `assets/`, `scripts/` |
 | T0.2 | ✅ **Hecho.** Tooling: ESLint, Prettier, reglas de import y de capas (ADR-0007, ADR-0008) | — | raíz |
 | T0.3 | ✅ **Hecho** (salvo protección de ramas). CI en GitHub Actions: lint + formato + typecheck. **Pendiente:** proteger `main` y `develop` al crear el repositorio remoto | — | `.github/workflows/` |
-| T0.4 | Pruebas: `jest-expo` + Testing Library (ADR-0005). Al terminar, agregar el paso `npm test` a la CI | `chore/issue-4-configurar-pruebas` | raíz, `.github/workflows/ci.yml` |
-| T0.5 | Configuración: lectura y validación de `EXPO_PUBLIC_API_URL` | `feat/issue-5-config-entorno` | `src/config/` |
-| T0.6 | Cliente HTTP: base URL, token, timeout, `ApiError` desde `ApiErrorResponse`, JSON y `multipart/form-data`, cierre de sesión ante 401 (sin renovación de token) | `feat/issue-6-cliente-http` | `src/lib/api/` |
-| T0.7 | Almacenamiento seguro (ADR-0006) y query client (ADR-0003) | `feat/issue-7-storage-y-query` | `src/lib/storage/`, `src/lib/query/` |
-| T0.8 | Permisos: roles, matriz, `can`, `usePermission`, `<Can>` + pruebas | `feat/issue-8-permisos` | `src/permissions/` |
-| T0.9 | Componentes base: botón, input, mensaje de error, estado vacío, cargando | `feat/issue-9-componentes-base` | `src/components/` |
-| T0.10 | Shell de navegación: layout raíz con guards, tabs (`index`, `species`, `account`), grupos `(auth)` y `(admin)` vacíos | `feat/issue-10-shell-navegacion` | `src/app/`, `src/providers/` |
+| T0.4 | ✅ **Hecho** (en `feature/inicio-de-sesion`). Pruebas: `jest-expo` + Testing Library (ADR-0005). Al terminar, agregar el paso `npm test` a la CI | `chore/issue-4-configurar-pruebas` | raíz, `.github/workflows/ci.yml` |
+| T0.5 | ✅ **Hecho** (en `feature/inicio-de-sesion`). Configuración: lectura y validación de `EXPO_PUBLIC_API_URL` | `feat/issue-5-config-entorno` | `src/config/` |
+| T0.6 | ✅ **Hecho** (en `feature/inicio-de-sesion`). Cliente HTTP: base URL, token, timeout, `ApiError` desde `ApiErrorResponse`, JSON y `multipart/form-data`, cierre de sesión ante 401 (sin renovación de token) | `feat/issue-6-cliente-http` | `src/lib/api/` |
+| T0.7 | ✅ **Hecho** (en `feature/inicio-de-sesion`; falta `focus-manager`). Almacenamiento seguro (ADR-0006) y query client (ADR-0003) | `feat/issue-7-storage-y-query` | `src/lib/storage/`, `src/lib/query/` |
+| T0.8 | ✅ **Hecho** (en `feature/inicio-de-sesion`). Permisos: roles, matriz, `can`, `usePermission`, `<Can>` + pruebas | `feat/issue-8-permisos` | `src/permissions/` |
+| T0.9 | 🟡 **Parcial** (`Button`, `TextField`, `FormMessage`, `FormScreen`). Componentes base: botón, input, mensaje de error, estado vacío, cargando | `feat/issue-9-componentes-base` | `src/components/` |
+| T0.10 | 🟡 **Parcial** (layout raíz con providers, splash y guard de `(auth)`; grupo `(tabs)` con la demo). Shell de navegación: layout raíz con guards, tabs (`index`, `species`, `account`), grupos `(auth)` y `(admin)` vacíos | `feat/issue-10-shell-navegacion` | `src/app/`, `src/providers/` |
 
 > T0.5 a T0.9 pueden avanzar en paralelo una vez cerradas T0.1 y T0.2.
 
@@ -50,14 +50,14 @@ Feature: [`src/features/admins/`](../../src/features/admins/README.md) · Permis
 
 | HU | Ruta | Piezas principales | Rama |
 |---|---|---|---|
-| HU-4 Crear administrador | `(admin)/admins/new.tsx` | `CreateAdminScreen`, `createAdminSchema`, `useCreateAdmin` | `feat/hu-4-crear-admin` |
-| HU-5 Editar / inhabilitar / revocar ⛔ parcial | `(admin)/admins/index.tsx`, `(admin)/admins/[id].tsx` | `AdminListScreen`, `EditAdminScreen`, `useUpdateAdmin`, `useRevokeAdmin` | `feat/hu-5-editar-revocar-admin` |
-| HU-6 Herencia superadmin | — | Matriz de permisos (superadmin ⊇ admin) + pruebas | `feat/hu-6-herencia-superadmin` |
+| HU-4 Crear administrador | `(drawer)/(tabs)/admins/new.tsx` | `CreateAdminScreen`, `createAdminSchema`, `useCreateAdmin` | `codex/he2-frontend` |
+| HU-5 Editar / inhabilitar / revocar | `(drawer)/(tabs)/admins/index.tsx`, `(drawer)/(tabs)/admins/[id].tsx` | `AdminListScreen`, `EditAdminScreen`, `useUpdateAdmin`, `useRevokeAdmin` | `codex/he2-frontend` |
+| HU-6 Herencia superadmin | Layout compartido | Matriz de permisos (superadmin ⊇ admin) + pruebas | `codex/he2-frontend` |
 
 Notas:
 - El límite de administradores (HU-4 CA2) y la regla del único superadmin (HU-5 CA3) los valida la API;
   la app muestra el `mensaje` de la respuesta de error.
-- HU-6 se cumple principalmente con T0.8; esta rama agrega las pruebas que lo demuestran.
+- HU-6 se aplica a las funciones administrativas disponibles; mapa, contenido y reportes siguen en desarrollo.
 
 ## 3. HE-03 — Fichas taxonómicas
 
@@ -82,7 +82,7 @@ Notas:
 | Brecha | Historia | Estado | Mientras tanto |
 |---|---|---|---|
 | B1: no existe `DELETE` de fichas | HU-9 | ⛔ Bloqueada | Dejar preparado `SpeciesActions` con la acción oculta |
-| B2: no hay listado ni detalle de administradores | HU-5 | ⛔ Parcial | Implementar `updateAdmin`/`revokeAdmin` y el formulario; el listado espera el endpoint |
+| B2: hay listado pero no GET individual de administradores | HU-5 | Resuelta para este sprint | El detalle se obtiene del listado; revisar cuando haya paginación |
 | B3: error de límite de administradores sin documentar | HU-4 CA2 | ⚠️ Por confirmar | Mostrar el `mensaje` del servidor |
 | B4: errores de administradores con esquema vacío | HU-4, HU-5 | ⚠️ Por confirmar | Mensaje local de respaldo |
 | B5: HU-1.1 dice enlace, la API usa código | HU-1.1 | ⚠️ Por alinear la HU | Implementar el flujo de código |

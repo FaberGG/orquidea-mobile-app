@@ -24,12 +24,15 @@
 | Directorio / archivo | Acceso | Contenido |
 |---|---|---|
 | `_layout.tsx` | — | Providers + Stack raíz con guards |
-| [`(tabs)/`](%28tabs%29/README.md) | Todos | Shell principal con pestañas: inicio, fichas, cuenta |
-| [`species/`](species/README.md) | Todos | Detalle de ficha `species/[id].tsx` |
+| [`(drawer)/`](%28drawer%29/README.md) | Todos | Menú lateral que envuelve [`(tabs)/`](%28drawer%29/%28tabs%29/README.md): Inicio (fichas), Comunidad, Mapas, Usuario |
+| [`species/`](species/README.md) | Todos | Detalle de ficha `species/[taxonID].tsx` |
+| [`sightings/`](sightings/README.md) | Usuario (`new`) · Todos (`photo`) | Formulario de reporte y visor de foto (HE-07) |
+| [`stations/`](stations/README.md) | Todos | Listado y detalle de estaciones del sendero (HU-13); crear y editar en `(admin)/stations` |
+| `qr.tsx` | Todos | Escáner QR interno de HU-11; al verificar el UUID abre el detalle de especie |
 | [`(auth)/`](%28auth%29/README.md) | Sin sesión | Login, registro, recuperar contraseña |
 | [`(admin)/`](%28admin%29/README.md) | Admin y superadmin | Formularios de fichas y gestión de administradores |
 
 Mapa completo y reglas de navegación: [`docs/architecture/NAVEGACION.md`](../../docs/architecture/NAVEGACION.md).
 
-> Los archivos actuales (`index.tsx`, `explore.tsx`, `_layout.tsx`) son la demo de la plantilla de Expo
-> y se reemplazan en la tarea T0.1 / T0.10 del [Sprint 1](../../docs/sprints/sprint-01.md).
+> Implementado: `_layout.tsx` (providers, splash y guard de `(auth)`), el shell `(drawer)/(tabs)` con las cuatro
+> pestañas (Inicio, Comunidad y Mapas aún muestran un estado vacío) y las rutas de `(auth)`.

@@ -1,0 +1,12 @@
+{
+  "fuel": { "x": 0, "y": 0, "width": 48, "height": 48, "pixelRatio": 2 },
+  "hospital": { "x": 48, "y": 0, "width": 48, "height": 48, "pixelRatio": 2 },
+  "lodging": { "x": 96, "y": 0, "width": 48, "height": 48, "pixelRatio": 2 },
+  "park": { "x": 144, "y": 0, "width": 48, "height": 48, "pixelRatio": 2 },
+  "parking": { "x": 0, "y": 48, "width": 48, "height": 48, "pixelRatio": 2 },
+  "pharmacy": { "x": 48, "y": 48, "width": 48, "height": 48, "pixelRatio": 2 },
+  "playground": { "x": 96, "y": 48, "width": 48, "height": 48, "pixelRatio": 2 },
+  "police": { "x": 144, "y": 48, "width": 48, "height": 48, "pixelRatio": 2 },
+  "restaurant": { "x": 0, "y": 96, "width": 48, "height": 48, "pixelRatio": 2 },
+  "school": { "x": 48, "y": 96, "width": 48, "height": 48, "pixelRatio": 2 }
+}
