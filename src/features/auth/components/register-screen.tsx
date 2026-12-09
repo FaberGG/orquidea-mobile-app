@@ -6,11 +6,11 @@ import { StyleSheet, View } from 'react-native';
 import { FormMessage } from '@/components/feedback/form-message';
 import { FormScreen } from '@/components/layout/form-screen';
 import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TextField } from '@/components/ui/text-field';
-import { APP_CONFIG } from '@/config';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 
 import { AUTH_LABELS } from '../constants';
 import { getRegisterErrorMessage, useRegister } from '../hooks';
@@ -46,10 +46,8 @@ export function RegisterScreen() {
     },
   });
   const registerMutation = useRegister();
-  const canReviewLegalDocuments = APP_CONFIG.legalSiteUrl !== null;
 
   const onSubmit = handleSubmit(({ firstName, lastName, email, password }) => {
-    if (!canReviewLegalDocuments) return;
     registerMutation.mutate({ firstName, lastName, email, password });
   });
 
@@ -162,26 +160,24 @@ export function RegisterScreen() {
             />
           )}
         />
-        <View>
+        <ThemedView type="backgroundElement" style={styles.consent}>
           <LegalLinks registration />
-          {canReviewLegalDocuments && (
-            <Controller
-              control={control}
-              name="acceptTerms"
-              render={({ field: { onChange, value } }) => (
-                <Checkbox
-                  isChecked={value}
-                  onChange={onChange}
-                  hasError={fieldWithError === 'acceptTerms'}
-                  accessibilityLabel={AUTH_LABELS.acceptTerms}>
-                  <ThemedText type="caption" themeColor="textSecondary">
-                    {AUTH_LABELS.acceptTerms}
-                  </ThemedText>
-                </Checkbox>
-              )}
-            />
-          )}
-        </View>
+          <Controller
+            control={control}
+            name="acceptTerms"
+            render={({ field: { onChange, value } }) => (
+              <Checkbox
+                isChecked={value}
+                onChange={onChange}
+                hasError={fieldWithError === 'acceptTerms'}
+                accessibilityLabel={AUTH_LABELS.acceptTerms}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {AUTH_LABELS.acceptTerms}
+                </ThemedText>
+              </Checkbox>
+            )}
+          />
+        </ThemedView>
       </View>
 
       {errorMessage !== undefined && <FormMessage message={errorMessage} />}
@@ -190,7 +186,6 @@ export function RegisterScreen() {
         label={AUTH_LABELS.registerButton}
         onPress={() => onSubmit()}
         isLoading={registerMutation.isPending}
-        disabled={!canReviewLegalDocuments}
       />
 
       <AuthFooter
@@ -205,5 +200,10 @@ export function RegisterScreen() {
 const styles = StyleSheet.create({
   fields: {
     gap: Spacing.three,
+  },
+  consent: {
+    borderRadius: Radius.medium,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
   },
 });

@@ -51,8 +51,8 @@ anterior.
 ## 2. Variables de entorno
 
 Copia [`.env.example`](../../.env.example) a `.env.local` y ajusta `EXPO_PUBLIC_API_URL` y
-`EXPO_PUBLIC_APP_ENV`. `EXPO_PUBLIC_WEB_BASE_URL` indica el sitio público de Orquídea que abre la app
-desde el registro y Perfil.
+`EXPO_PUBLIC_APP_ENV`. El registro y Perfil abren el sitio público de Orquídea. Para usar otro sitio
+HTTPS en pruebas, configura la variable opcional `EXPO_PUBLIC_WEB_BASE_URL`.
 
 - Los valores `EXPO_PUBLIC_*` se **incrustan en el JavaScript al compilar**. En el APK standalone no se pueden
   cambiar después: si cambias `.env.local`, vuelve a compilar.
@@ -159,10 +159,10 @@ antes de compilar (o en la web de expo.dev → proyecto → Environment variable
 ```powershell
 npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://api.ejemplo.org --visibility plaintext
 npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_APP_ENV --value staging --visibility plaintext
-npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_WEB_BASE_URL --value https://orquidea-landing.vercel.app --visibility plaintext
 ```
 
-Configura también `EXPO_PUBLIC_WEB_BASE_URL` en el entorno de producción antes de compilar para publicación.
+Para publicar, comprueba que privacidad y términos muestren los textos aprobados en el sitio. En el
+APK de prueba, abre ambos enlaces y registra una cuenta nueva con un correo de prueba.
 
 ## 5. Problemas frecuentes
 

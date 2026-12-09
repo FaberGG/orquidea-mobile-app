@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Linking } from 'react-native';
 
-import { APP_CONFIG } from '@/config';
 import { ApiError } from '@/lib/api';
 
 import { register } from '../api';
@@ -13,9 +12,18 @@ import { RegisterScreen } from './register-screen';
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn(), push: jest.fn() } }));
 jest.mock('../api', () => ({ register: jest.fn() }));
+jest.mock('@/config', () => {
+  const webBaseUrl = process.env.EXPO_PUBLIC_WEB_BASE_URL;
+  delete process.env.EXPO_PUBLIC_WEB_BASE_URL;
+  try {
+    return jest.requireActual('@/config');
+  } finally {
+    if (webBaseUrl !== undefined) process.env.EXPO_PUBLIC_WEB_BASE_URL = webBaseUrl;
+  }
+});
 
 const mockedRegister = jest.mocked(register);
-const LEGAL_SITE_URL = 'https://orquidea.example/web';
+const LEGAL_SITE_URL = 'https://orquidea-landing.vercel.app';
 let queryClient: QueryClient;
 
 function Providers({ children }: { children: ReactNode }) {
@@ -57,7 +65,6 @@ async function fillAndSubmit(input: FormInput) {
 describe('RegisterScreen (HU-2)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.replaceProperty(APP_CONFIG, 'legalSiteUrl', LEGAL_SITE_URL);
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false, gcTime: Infinity },
@@ -71,10 +78,11 @@ describe('RegisterScreen (HU-2)', () => {
     jest.restoreAllMocks();
   });
 
-  it('CA1: con datos válidos crea la cuenta y vuelve al login', async () => {
+  it('CA1: crea la cuenta sin configurar una URL legal y vuelve al login', async () => {
     mockedRegister.mockResolvedValue(undefined);
     await render(<RegisterScreen />, { wrapper: Providers });
 
+    expect(screen.getByRole('button', { name: AUTH_LABELS.registerButton })).toBeEnabled();
     await fillAndSubmit({});
 
     await waitFor(() =>
@@ -130,7 +138,7 @@ describe('RegisterScreen (HU-2)', () => {
     expect(mockedRegister).not.toHaveBeenCalled();
   });
 
-  it('abre los dos documentos sin marcar la casilla de aceptación', async () => {
+  it('abre los documentos oficiales por defecto sin marcar la casilla', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await render(<RegisterScreen />, { wrapper: Providers });
 
@@ -144,15 +152,22 @@ describe('RegisterScreen (HU-2)', () => {
     expect(screen.getByRole('checkbox')).not.toBeChecked();
   });
 
-  it('explica por qué el registro está deshabilitado sin un sitio legal configurado', async () => {
-    jest.replaceProperty(APP_CONFIG, 'legalSiteUrl', null);
+  it('avisa si el navegador no abre el enlace y permite reintentar', async () => {
+    const openURL = jest
+      .spyOn(Linking, 'openURL')
+      .mockRejectedValueOnce(new Error('Navegador no disponible'))
+      .mockResolvedValue(undefined);
     await render(<RegisterScreen />, { wrapper: Providers });
 
-    expect(screen.getByText(AUTH_LABELS.registrationUnavailable)).toBeTruthy();
-    const registerButton = screen.getByRole('button', { name: AUTH_LABELS.registerButton });
-    expect(registerButton).toBeDisabled();
-    await fireEvent.press(registerButton);
-    expect(mockedRegister).not.toHaveBeenCalled();
+    const terms = screen.getByRole('link', { name: AUTH_LABELS.termsAndConditions });
+    await fireEvent.press(terms);
+    expect(await screen.findByText(AUTH_LABELS.legalLinkError)).toBeTruthy();
+    expect(screen.getByRole('button', { name: AUTH_LABELS.registerButton })).toBeEnabled();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+
+    await fireEvent.press(terms);
+    expect(openURL).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(AUTH_LABELS.legalLinkError)).toBeNull();
   });
 
   it('"Iniciar sesión" vuelve al login', async () => {
