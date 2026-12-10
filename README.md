@@ -1,3 +1,5 @@
+![Collage del Humedal La Orquídea](docs/images/collage-1920x1080.png)
+
 # Contexto del proyecto
 El Humedal La Orquídea, en el barrio La María Occidente de Popayán, es un ecosistema en recuperación que el comité ambiental local, junto con voluntarios de la Universidad del Cauca, ha caracterizado biológicamente durante años (aves, plantas, mamíferos e insectos). El problema es que toda esa información permanece dispersa y es de difícil acceso tanto para la comunidad como para los visitantes del sendero.
 
